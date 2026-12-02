@@ -268,4 +268,7 @@ a:hover { color: var(--teal-900); }
 .form .check { display: flex; align-items: flex-start; gap: 0.6rem; font-weight: 400; }
 .form .check input { width: auto; min-height: 0; margin-top: 0.35rem; }
 .form .hint { font-weight: 400; font-size: 0.85rem; color: var(--ink-muted); }
+/* reCAPTCHA widget is a fixed 304px wide; scale it down on very narrow phones. */
+.captcha { min-height: 78px; }
+@media (max-width: 360px) { .captcha { transform: scale(0.9); transform-origin: 0 0; } }
 .form-row { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }

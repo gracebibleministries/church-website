@@ -73,6 +73,10 @@ When the church supplies the real information, replace the `TODO:` value / delet
   template in `netlify/lib/form-email.mts`. Settings live in Netlify environment variables (`RESEND_API_KEY`,
   `FORM_EMAIL_FROM`, `FORM_EMAIL_TO`, optional `PRAYER_EMAIL_TO`). If a form gets a new field, add it to that
   template's field list too, or it won't appear in the email.
+- **reCAPTCHA** protects all three forms. Contact and Prayer use Netlify's built-in reCAPTCHA
+  (`data-netlify-recaptcha` on the form plus the placeholder `<div data-netlify-recaptcha="true">`, both must stay).
+  The Give form shows Google's widget when `SITE_RECAPTCHA_KEY` is set at build time, and `give.mts` verifies it with
+  `SITE_RECAPTCHA_SECRET`. Any new form must get the same protection.
 - Forms (contact, prayer) are handled by Netlify Forms; the `data-netlify` attributes and hidden
   `form-name` inputs must stay. Submissions are in the Netlify dashboard under Forms.
 

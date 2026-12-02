@@ -9,6 +9,8 @@ import { site, isTodo } from '../data/site';
 const giving = (await getEntry('pages', 'giving'))!;
 const { Content } = await render(giving);
 const presets = [25, 50, 100, 250];
+// Google reCAPTCHA site key (public). Set SITE_RECAPTCHA_KEY in Netlify; the widget only appears once it is set.
+const recaptchaKey = process.env.SITE_RECAPTCHA_KEY ?? '';
 ---
 
 <BaseLayout title="Give" description="Give to Grace Bible Ministries online, one-time or monthly, or by check.">
@@ -42,6 +44,15 @@ const presets = [25, 50, 100, 250];
                 <input name="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" required pattern="\$?\s*[0-9,]+(\.[0-9]{1,2})?" title="Enter an amount, like 50 or 25.50" />
               </span>
             </label>
+
+            {
+              recaptchaKey && (
+                <>
+                  <div class="g-recaptcha captcha" data-sitekey={recaptchaKey} />
+                  <script is:inline src="https://www.google.com/recaptcha/api.js" async defer />
+                </>
+              )
+            }
 
             <button type="submit" class="btn btn--primary">Continue to secure payment</button>
             <p class="fine">
@@ -96,7 +107,17 @@ const presets = [25, 50, 100, 250];
   }
 
   // Prevent double submits while Stripe loads.
-  form?.addEventListener('submit', () => {
+  form?.addEventListener('submit', (event) => {
+    // If the reCAPTCHA box is on the page but not ticked yet, ask for it before going anywhere.
+    const recaptcha = (window as unknown as { grecaptcha?: { getResponse: () => string } }).grecaptcha;
+    if (form.querySelector('.g-recaptcha') && recaptcha && !recaptcha.getResponse()) {
+      event.preventDefault();
+      if (box) {
+        box.textContent = 'Please check the “I’m not a robot” box, then try again.';
+        box.hidden = false;
+      }
+      return;
+    }
     if (submit) {
       submit.disabled = true;
       submit.textContent = 'Opening secure payment…';
