@@ -1,0 +1,54 @@
+---
+/**
+ * "Life at Grace" photo section. Shows every photo in src/assets/gallery/ automatically.
+ * If the folder has no photos, the section doesn't appear at all.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/gallery/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', { eager: true });
+const photos = Object.entries(files)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([path, mod]) => ({
+    src: mod.default,
+    alt: path.split('/').pop()!.replace(/\.\w+$/, '').replace(/^\d+[-_]?/, '').replace(/[-_]+/g, ' ').trim(),
+  }));
+---
+
+{
+  photos.length > 0 && (
+    <section class="section gallery-section">
+      <div class="container">
+        <span class="eyebrow">Life at Grace</span>
+        <h2>Our church family</h2>
+        <div class:list={['gallery', `gallery--${Math.min(photos.length, 5)}`]}>
+          {photos.slice(0, 5).map((p) => (
+            <Image src={p.src} alt={p.alt ? `${p.alt} at Grace Bible Ministries` : 'Life at Grace Bible Ministries'} widths={[400, 800, 1200]} sizes="(max-width: 700px) 100vw, 50vw" class="g-img" />
+          ))}
+        </div>
+        <p class="follow">
+          See more on Instagram: <a href="https://www.instagram.com/grace_bible.church/" target="_blank" rel="noopener">@grace_bible.church</a>
+        </p>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .gallery { display: grid; gap: 0.75rem; margin-top: 1.5rem; }
+  .gallery :global(.g-img) { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; min-height: 220px; }
+  .gallery--1 :global(.g-img) { max-height: 520px; }
+  .gallery--2 { grid-template-columns: 1fr 1fr; }
+  .gallery--2 :global(.g-img) { aspect-ratio: 4 / 3; }
+  .gallery--3 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
+  .gallery--3 :global(.g-img:first-child) { grid-row: span 2; }
+  .gallery--4 { grid-template-columns: repeat(2, 1fr); }
+  .gallery--4 :global(.g-img) { aspect-ratio: 4 / 3; }
+  .gallery--5 { grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 1fr 1fr; }
+  .gallery--5 :global(.g-img:first-child) { grid-row: span 2; }
+  @media (max-width: 700px) {
+    .gallery { grid-template-columns: 1fr !important; grid-template-rows: none !important; }
+    .gallery :global(.g-img) { grid-row: auto !important; aspect-ratio: 4 / 3; }
+  }
+  .follow { margin: 1.25rem 0 0; color: var(--ink-soft); }
+</style>

@@ -1,0 +1,57 @@
+---
+/**
+ * Line icons (Lucide, ISC license). Usage: <Icon name="book-open" />
+ * To add an icon: import it below from 'lucide-static/icons/<name>.svg?raw' and add it to `icons`.
+ * Browse names at https://lucide.dev/icons
+ */
+import bookOpen from 'lucide-static/icons/book-open.svg?raw';
+import heartHandshake from 'lucide-static/icons/heart-handshake.svg?raw';
+import baby from 'lucide-static/icons/baby.svg?raw';
+import megaphone from 'lucide-static/icons/megaphone.svg?raw';
+import sprout from 'lucide-static/icons/sprout.svg?raw';
+import graduationCap from 'lucide-static/icons/graduation-cap.svg?raw';
+import globe from 'lucide-static/icons/globe.svg?raw';
+import clock from 'lucide-static/icons/clock.svg?raw';
+import mapPin from 'lucide-static/icons/map-pin.svg?raw';
+import users from 'lucide-static/icons/users.svg?raw';
+import headphones from 'lucide-static/icons/headphones.svg?raw';
+import gift from 'lucide-static/icons/gift.svg?raw';
+import handHeart from 'lucide-static/icons/hand-heart.svg?raw';
+import calendar from 'lucide-static/icons/calendar.svg?raw';
+import arrowRight from 'lucide-static/icons/arrow-right.svg?raw';
+import chevronDown from 'lucide-static/icons/chevron-down.svg?raw';
+
+const icons = {
+  'book-open': bookOpen,
+  'heart-handshake': heartHandshake,
+  baby,
+  megaphone,
+  sprout,
+  'graduation-cap': graduationCap,
+  globe,
+  clock,
+  'map-pin': mapPin,
+  users,
+  headphones,
+  gift,
+  'hand-heart': handHeart,
+  calendar,
+  'arrow-right': arrowRight,
+  'chevron-down': chevronDown,
+};
+export type IconName = keyof typeof icons;
+
+interface Props {
+  name: IconName;
+  size?: number;
+  class?: string;
+}
+const { name, size = 24, class: className } = Astro.props;
+const svg = icons[name]
+  .replace(/<!--.*?-->/s, '')
+  .replace(/width="24"/, `width="${size}"`)
+  .replace(/height="24"/, `height="${size}"`)
+  .replace(/class="[^"]*"/, `class="icon ${className ?? ''}" aria-hidden="true" focusable="false"`);
+---
+
+<Fragment set:html={svg} />

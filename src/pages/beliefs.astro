@@ -4,40 +4,93 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 
 const entry = (await getEntry('pages', 'beliefs'))!;
-const { Content, headings } = await render(entry);
-const sections = headings.filter((h) => h.depth === 2);
+const { Content } = await render(entry);
 ---
 
 <BaseLayout title="Statement of Faith" description="What Grace Bible Ministries believes about the Bible, God, salvation, the Church, and the future.">
   <PageHeader eyebrow="Beliefs" title="Statement of Faith" intro="What we believe and teach, grounded in the literal, historical, and grammatical interpretation of Scripture." />
   <section class="section">
-    <div class="container layout">
-      <nav class="toc" aria-label="Statement of Faith sections">
-        <details open>
-          <summary>Sections</summary>
-          <ol>
-            {sections.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
-          </ol>
-        </details>
-      </nav>
-      <article class="prose beliefs"><Content /></article>
+    <div class="container narrow">
+      <div>
+        <div class="tools"><button type="button" class="btn btn--outline expand-all" hidden>Expand all</button></div>
+        <article class="prose beliefs"><Content /></article>
+      </div>
     </div>
   </section>
 </BaseLayout>
 
+<script>
+  // Turn each "## Heading" section into a collapsible panel.
+  // Without JavaScript, the full Statement of Faith simply shows as normal text.
+  const article = document.querySelector<HTMLElement>('.beliefs');
+  const toggle = document.querySelector<HTMLButtonElement>('.expand-all');
+  if (article) {
+    const nodes = [...article.childNodes];
+    article.textContent = '';
+    let body: HTMLElement | null = null;
+    for (const node of nodes) {
+      if (node instanceof HTMLHeadingElement && node.tagName === 'H2') {
+        const details = document.createElement('details');
+        details.className = 'belief';
+        details.id = node.id;
+        node.removeAttribute('id');
+        const summary = document.createElement('summary');
+        summary.append(node);
+        body = document.createElement('div');
+        body.className = 'belief-body';
+        details.append(summary, body);
+        article.append(details);
+      } else if (body) {
+        body.append(node);
+      } else {
+        article.append(node);
+      }
+    }
+    const panels = [...article.querySelectorAll<HTMLDetailsElement>('details.belief')];
+    const openFromHash = () => {
+      const id = decodeURIComponent(location.hash.slice(1));
+      const target = id ? document.getElementById(id) : null;
+      if (target instanceof HTMLDetailsElement) {
+        target.open = true;
+        target.scrollIntoView();
+      }
+    };
+    addEventListener('hashchange', openFromHash);
+    openFromHash();
+    if (toggle) {
+      toggle.hidden = false;
+      toggle.addEventListener('click', () => {
+        const openAll = panels.some((d) => !d.open);
+        panels.forEach((d) => (d.open = openAll));
+        toggle.textContent = openAll ? 'Collapse all' : 'Expand all';
+      });
+    }
+  }
+</script>
+
 <style>
-  .layout { display: grid; grid-template-columns: 260px 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
-  .toc { position: sticky; top: 6rem; max-height: calc(100vh - 7rem); overflow-y: auto; font-size: 0.92rem; }
-  .toc summary { font-weight: 600; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--olive-600); cursor: pointer; margin-bottom: 0.75rem; }
-  .toc ol { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }
-  .toc a { display: block; padding: 0.3rem 0 0.3rem 1rem; margin-left: -2px; border-left: 2px solid transparent; color: var(--ink-soft); text-decoration: none; }
-  .toc a:hover { color: var(--teal-700); border-left-color: var(--teal-600); }
   .beliefs :global(h2:first-child) { margin-top: 0; }
   .beliefs :global(h2) { padding-top: 1.5rem; border-top: 1px solid var(--line); }
   .beliefs :global(h2:first-child) { border-top: 0; padding-top: 0; }
-  @media (max-width: 900px) {
-    .layout { grid-template-columns: 1fr; }
-    .toc { position: static; max-height: none; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.25rem; }
-    .toc details:not([open]) summary { margin-bottom: 0; }
+  .tools { display: flex; justify-content: flex-end; margin-bottom: 1rem; }
+  .expand-all { min-height: 40px; padding: 0.5rem 1rem; font-size: 0.9rem; }
+  .beliefs :global(details.belief) { border-bottom: 1px solid var(--line); }
+  .beliefs :global(details.belief:first-of-type) { border-top: 1px solid var(--line); }
+  .beliefs :global(summary) {
+    list-style: none; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    padding: 1.1rem 0.25rem;
   }
+  .beliefs :global(summary::-webkit-details-marker) { display: none; }
+  .beliefs :global(summary h2) { margin: 0; padding: 0; border: 0; font-size: var(--step-1); }
+  .beliefs :global(summary::after) {
+    content: '+'; flex: none; display: grid; place-items: center;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--teal-100); color: var(--teal-700); font: 600 1.25rem/1 var(--font-sans);
+  }
+  .beliefs :global(details[open] > summary::after) { content: '–'; }
+  .beliefs :global(summary:hover h2) { color: var(--teal-700); }
+  .beliefs :global(.belief-body) { padding: 0 0.25rem 1.25rem; }
+  @media (max-width: 900px) {
+        }
 </style>

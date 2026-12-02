@@ -3,6 +3,7 @@ import { getEntry, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Placeholder from '../components/Placeholder.astro';
+import Icon from '../components/Icon.astro';
 
 const page = (await getEntry('pages', 'kids'))!;
 const { Content } = await render(page);
@@ -16,18 +17,21 @@ const { Content } = await render(page);
       <div class="prose intro"><Content /></div>
       <div class="grid grid--3">
         <div class="card">
+          <span class="i"><Icon name="baby" /></span>
           <span class="age">Infants & toddlers</span>
           <h2>Nursery</h2>
           <p>Available during the Sunday service so parents can sit under the teaching of the Word.</p>
           <Placeholder note="Confirm nursery hours and ages — the old site said it starts at 10:30am, but service is 9:30–11:30am." />
         </div>
         <div class="card">
+          <span class="i"><Icon name="book-open" /></span>
           <span class="age">Preschool & elementary</span>
           <h2>Sunday school</h2>
           <p>Bible lessons for children during the Sunday service.</p>
           <Placeholder note="Confirm which Sunday school classes/ages are offered." />
         </div>
         <div class="card">
+          <span class="i"><Icon name="users" /></span>
           <span class="age">Grades 6–8</span>
           <h2>Middle school youth group</h2>
           <p><strong>Wednesdays, 7–8:30pm.</strong> Bible study, fellowship, and dinner. Follow <a href="https://www.instagram.com/grace_bible.church/" target="_blank" rel="noopener">@grace_bible.church</a> for updates.</p>
@@ -43,6 +47,7 @@ const { Content } = await render(page);
 
 <style>
   .intro { margin-bottom: 2rem; }
+  .i { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--teal-100); color: var(--teal-700); margin-bottom: 1rem; }
   .age { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--olive-600); }
   .card h2 { font-size: var(--step-2); margin-top: 0.3rem; }
   .card p { color: var(--ink-soft); }
