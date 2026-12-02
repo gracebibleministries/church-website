@@ -1,0 +1,36 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Placeholder from '../components/Placeholder.astro';
+
+const page = (await getEntry('pages', 'prayer'))!;
+const { Content } = await render(page);
+---
+
+<BaseLayout title="Prayer Requests" description="Send a prayer request to Grace Bible Ministries.">
+  <PageHeader eyebrow="Prayer" title="How can we pray for you?" />
+  <section class="section">
+    <div class="container two">
+      <div class="prose">
+        {page.data.placeholder && <Placeholder note={page.data.placeholder} />}
+        <Content />
+      </div>
+      <form name="prayer" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="bot-field" class="form card">
+        <input type="hidden" name="form-name" value="prayer" />
+        <p class="visually-hidden"><label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+        <label>Name <span class="hint">(optional)</span><input name="name" autocomplete="name" /></label>
+        <label>Email <span class="hint">(optional — if you’d like a reply)</span><input name="email" type="email" autocomplete="email" /></label>
+        <label>Prayer request <textarea name="request" required></textarea></label>
+        <label class="check"><input type="checkbox" name="share-with-congregation" value="yes" /> It’s OK to share this request with the congregation</label>
+        <button type="submit" class="btn btn--primary">Send prayer request</button>
+      </form>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 5vw, 4rem); align-items: start; }
+  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+  .prose :global(p:first-of-type) { font-family: var(--font-serif); font-size: var(--step-1); color: var(--teal-800); }
+</style>

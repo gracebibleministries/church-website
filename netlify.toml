@@ -1,0 +1,83 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Old WordPress URLs -> new pages, so existing links and search results keep working.
+[[redirects]]
+  from = "/about-us/"
+  to = "/about/"
+  status = 301
+[[redirects]]
+  from = "/our-purpose/"
+  to = "/about/#purpose"
+  status = 301
+[[redirects]]
+  from = "/statement-of-faith/"
+  to = "/beliefs/"
+  status = 301
+[[redirects]]
+  from = "/meet-our-leadership-team/"
+  to = "/leadership/"
+  status = 301
+[[redirects]]
+  from = "/current-study/"
+  to = "/studies/"
+  status = 301
+[[redirects]]
+  from = "/audio-lessons/"
+  to = "/sermons/"
+  status = 301
+[[redirects]]
+  from = "/calendar/"
+  to = "/events/"
+  status = 301
+[[redirects]]
+  from = "/submit-event/"
+  to = "/events/"
+  status = 301
+[[redirects]]
+  from = "/grace-giving/"
+  to = "/give/"
+  status = 301
+[[redirects]]
+  from = "/contact/"
+  to = "/visit/"
+  status = 301
+[[redirects]]
+  from = "/the-nursery/"
+  to = "/kids/"
+  status = 301
+[[redirects]]
+  from = "/prayer-requests/"
+  to = "/prayer/"
+  status = 301
+[[redirects]]
+  from = "/user-profile/"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/feed/"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/bring-it-on-and-give-me-more/"
+  to = "/studies/philippians/"
+  status = 301
+[[redirects]]
+  from = "/down-is-not-out/"
+  to = "/studies/1-john/"
+  status = 301
+[[redirects]]
+  from = "/living-in-a-modern-world/"
+  to = "/studies/gospel-of-john/"
+  status = 301
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"

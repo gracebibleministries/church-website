@@ -1,0 +1,92 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { purpose, mission, missionVerse, whatToExpect } from '../data/ministry';
+
+const about = (await getEntry('pages', 'about'))!;
+const { Content } = await render(about);
+---
+
+<BaseLayout title="About" description="Grace Bible Ministries is a nondenominational church in Brewster, WA, founded in 2021. Learn about our purpose and mission.">
+  <PageHeader eyebrow="About us" title="Who we are" intro="A local church devoted to the Word of God and the grace of God." />
+
+  <section class="section">
+    <div class="container two">
+      <div class="prose"><Content /></div>
+      <aside class="card side">
+        <h2>Learn more</h2>
+        <ul>
+          <li><a href="/beliefs/">Statement of Faith</a></li>
+          <li><a href="/leadership/">Our leadership</a></li>
+          <li><a href="/studies/">What we’re studying</a></li>
+          <li><a href="/visit/">Plan a visit</a></li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--teal" id="purpose">
+    <div class="container">
+      <span class="eyebrow">Our purpose</span>
+      <p class="big">{purpose.text}</p>
+      <blockquote class="verse small-verse">
+        “{purpose.verse.text}”
+        <cite>{purpose.verse.reference}</cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <span class="eyebrow">Our mission</span>
+      <h2>Evangelism. Edification. Training. Missions.</h2>
+      <div class="grid grid--2 mission">
+        {
+          mission.map((m, i) => (
+            <div class="card">
+              <span class="num">0{i + 1}</span>
+              <h3>{m.title}</h3>
+              <p>{m.text}</p>
+            </div>
+          ))
+        }
+      </div>
+      <blockquote class="verse mission-verse">
+        “{missionVerse.text}”
+        <cite>{missionVerse.reference}</cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="container">
+      <span class="eyebrow">What to expect</span>
+      <h2>Life at Grace Bible</h2>
+      <div class="grid grid--3 mission">
+        {whatToExpect.map((w) => (
+          <div>
+            <h3>{w.title}</h3>
+            <p>{w.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .two { display: grid; grid-template-columns: 1fr 300px; gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+  .prose :global(p:first-child) { font-size: var(--step-1); color: var(--ink-soft); }
+  .side h2 { font-size: var(--step-1); }
+  .side ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+  .side a { font-weight: 600; text-decoration: none; }
+  .big { font-family: var(--font-serif); font-size: var(--step-2); line-height: 1.35; color: var(--white); max-width: 60rem; }
+  .small-verse { font-size: var(--step-1); max-width: 48rem; margin-top: 2rem; color: var(--teal-100); }
+  .mission { margin-top: 2rem; }
+  .num { font-family: var(--font-serif); font-size: 1.6rem; color: var(--olive-500); }
+  .mission h3 { font-size: var(--step-1); margin-top: 0.4rem; }
+  .mission p { margin: 0; color: var(--ink-soft); }
+  .mission-verse { margin-top: 3rem; max-width: 48rem; color: var(--teal-800); font-size: var(--step-1); }
+</style>

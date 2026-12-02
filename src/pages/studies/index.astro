@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import StudyCard from '../../components/StudyCard.astro';
+import { getStudies } from '../../lib/content';
+
+const studies = await getStudies();
+---
+
+<BaseLayout title="Bible Studies" description="Current and past verse-by-verse Bible studies at Grace Bible Ministries.">
+  <PageHeader eyebrow="Truth for the soul" title="Bible studies" intro="We teach through books of the Bible verse by verse, using the literal, historical, and grammatical interpretation of Scripture.">
+    <p class="more">Looking for recordings? <a href="/sermons/">Listen to recent Sunday teachings →</a></p>
+  </PageHeader>
+  <section class="section">
+    <div class="container grid grid--3">
+      {studies.map((s) => <StudyCard study={s} />)}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .more { margin: 1.25rem 0 0; font-weight: 500; }
+</style>

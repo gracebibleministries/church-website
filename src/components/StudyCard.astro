@@ -1,0 +1,41 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  study: CollectionEntry<'studies'>;
+}
+const { study } = Astro.props;
+const s = study.data;
+const label = { current: 'Current study', upcoming: 'Coming up', past: 'Past study' }[s.status];
+---
+
+<article class:list={['study card', `study--${s.status}`]}>
+  <span class="tag">{label}</span>
+  <p class="book">{s.book}</p>
+  <h3><a href={`/studies/${study.id}/`}>{s.title}</a></h3>
+  <p>{s.summary}</p>
+  <span class="read" aria-hidden="true">Read more →</span>
+</article>
+
+<style>
+  .study { position: relative; display: flex; flex-direction: column; transition: transform 0.15s, box-shadow 0.15s; }
+  .study:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgb(30 38 41 / 0.1); }
+  .tag {
+    align-self: flex-start;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    background: var(--cream-100);
+    color: var(--ink-soft);
+    margin-bottom: 1rem;
+  }
+  .study--current .tag { background: var(--olive-100); color: var(--olive-600); }
+  .book { font-family: var(--font-serif); font-style: italic; color: var(--olive-600); margin-bottom: 0.2rem; }
+  h3 { font-size: var(--step-1); }
+  h3 a { color: inherit; text-decoration: none; }
+  h3 a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+  .read { margin-top: auto; font-weight: 600; color: var(--teal-700); font-size: 0.95rem; }
+</style>

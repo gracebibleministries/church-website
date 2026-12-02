@@ -1,0 +1,126 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import { site } from '../data/site';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || (href !== '/' && path.startsWith(href));
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <a href="/" class="brand" aria-label={`${site.name} — home`}>
+      <Image src={logo} alt="" width={150} loading="eager" />
+    </a>
+
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="visually-hidden">Menu</span>
+      <span class="bars" aria-hidden="true"></span>
+    </button>
+
+    <nav id="site-nav" class="nav" aria-label="Main">
+      <ul>
+        {
+          site.nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a href="/visit/" class="btn btn--primary nav-cta">Plan a visit</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const nav = document.getElementById('site-nav');
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!open));
+    nav?.classList.toggle('is-open', !open);
+    document.body.classList.toggle('nav-open', !open);
+  });
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(252 250 246 / 0.94);
+    backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 76px;
+  }
+  .brand img { width: 132px; height: auto; }
+  .nav { display: flex; align-items: center; gap: 1.5rem; }
+  .nav ul { display: flex; gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
+  .nav ul a {
+    display: block;
+    padding: 0.5rem 0.7rem;
+    border-radius: 999px;
+    color: var(--ink-soft);
+    font-weight: 500;
+    font-size: 0.97rem;
+    text-decoration: none;
+  }
+  .nav ul a:hover { color: var(--teal-800); background: var(--cream-100); }
+  .nav ul a[aria-current='page'] { color: var(--teal-700); background: var(--teal-100); }
+  .nav-cta { min-height: 42px; padding: 0.6rem 1.1rem; font-size: 0.95rem; }
+
+  .menu-toggle {
+    display: none;
+    width: 48px; height: 48px;
+    border: 0; border-radius: 12px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .bars, .bars::before, .bars::after {
+    display: block;
+    width: 24px; height: 2px;
+    margin-inline: auto;
+    background: var(--slate-900);
+    border-radius: 2px;
+    transition: transform 0.2s, opacity 0.2s;
+    position: relative;
+  }
+  .bars::before, .bars::after { content: ''; position: absolute; left: 0; }
+  .bars::before { top: -7px; }
+  .bars::after { top: 7px; }
+  .menu-toggle[aria-expanded='true'] .bars { background: transparent; }
+  .menu-toggle[aria-expanded='true'] .bars::before { transform: translateY(7px) rotate(45deg); }
+  .menu-toggle[aria-expanded='true'] .bars::after { transform: translateY(-7px) rotate(-45deg); }
+
+  @media (max-width: 1020px) {
+    .menu-toggle { display: block; }
+    .nav {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0; right: 0;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1rem;
+      padding: 1rem var(--gutter) 1.5rem;
+      background: var(--cream-50);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 16px 30px rgb(30 38 41 / 0.1);
+      max-height: calc(100dvh - 76px);
+      overflow-y: auto;
+    }
+    .nav.is-open { display: flex; }
+    .nav ul { flex-direction: column; }
+    .nav ul a { padding: 0.85rem 0.75rem; font-size: 1.1rem; border-radius: 10px; }
+    .nav-cta { min-height: 50px; }
+  }
+</style>

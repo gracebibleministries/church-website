@@ -1,0 +1,40 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Placeholder from '../components/Placeholder.astro';
+import { site, isTodo } from '../data/site';
+
+const giving = (await getEntry('pages', 'giving'))!;
+const { Content } = await render(giving);
+---
+
+<BaseLayout title="Give" description="Support the ministry of Grace Bible Ministries online or by check.">
+  <PageHeader eyebrow="Grace giving" title="Supporting Grace Bible Ministries" />
+  <section class="section">
+    <div class="container two">
+      <div class="prose"><Content /></div>
+      <div class="ways">
+        <div class="card way">
+          <h2>Give online</h2>
+          <p>Give securely through Church Center. One-time or recurring gifts.</p>
+          <a href={site.links.giving} class="btn btn--primary" target="_blank" rel="noopener">Give now</a>
+        </div>
+        <div class="card way">
+          <h2>Give by check</h2>
+          <p>Make checks payable to <strong>Grace Bible Ministries</strong>. There’s an offering box at the church entrance on Sundays, or mail to:</p>
+          {isTodo(site.mailingAddress) ? <Placeholder value={site.mailingAddress} /> : <p class="addr">{site.name}<br />{site.mailingAddress}</p>}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .two { display: grid; grid-template-columns: 1fr 380px; gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+  @media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+  .ways { display: grid; gap: 1.25rem; }
+  .way h2 { font-size: var(--step-1); }
+  .way p { color: var(--ink-soft); }
+  .addr { font-weight: 600; color: var(--ink); }
+</style>

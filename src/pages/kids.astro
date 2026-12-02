@@ -1,0 +1,52 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Placeholder from '../components/Placeholder.astro';
+
+const page = (await getEntry('pages', 'kids'))!;
+const { Content } = await render(page);
+---
+
+<BaseLayout title="Kids & Youth" description="Nursery, Sunday school, and middle school youth group at Grace Bible Ministries.">
+  <PageHeader eyebrow="Families" title="Kids & youth" intro="Helping the next generation grow in the knowledge of God’s Word." />
+  <section class="section">
+    <div class="container">
+      {page.data.placeholder && <Placeholder note={page.data.placeholder} />}
+      <div class="prose intro"><Content /></div>
+      <div class="grid grid--3">
+        <div class="card">
+          <span class="age">Infants & toddlers</span>
+          <h2>Nursery</h2>
+          <p>Available during the Sunday service so parents can sit under the teaching of the Word.</p>
+          <Placeholder note="Confirm nursery hours and ages — the old site said it starts at 10:30am, but service is 9:30–11:30am." />
+        </div>
+        <div class="card">
+          <span class="age">Preschool & elementary</span>
+          <h2>Sunday school</h2>
+          <p>Bible lessons for children during the Sunday service.</p>
+          <Placeholder note="Confirm which Sunday school classes/ages are offered." />
+        </div>
+        <div class="card">
+          <span class="age">Grades 6–8</span>
+          <h2>Middle school youth group</h2>
+          <p><strong>Wednesdays, 7–8:30pm.</strong> Bible study, fellowship, and dinner. Follow <a href="https://www.instagram.com/grace_bible.church/" target="_blank" rel="noopener">@grace_bible.church</a> for updates.</p>
+        </div>
+      </div>
+      <div class="card serve">
+        <h2>Serve with kids</h2>
+        <p>We’re looking for nursery helpers and preschool Sunday school teachers. If you’re interested, contact Derek Divis at <a href="tel:509-449-0008">509-449-0008</a>.</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .intro { margin-bottom: 2rem; }
+  .age { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--olive-600); }
+  .card h2 { font-size: var(--step-2); margin-top: 0.3rem; }
+  .card p { color: var(--ink-soft); }
+  .serve { margin-top: 2rem; background: var(--teal-100); border-color: transparent; box-shadow: none; }
+  .serve h2 { font-size: var(--step-1); }
+  .serve p { margin: 0; }
+</style>

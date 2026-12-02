@@ -1,0 +1,42 @@
+---
+/**
+ * "Needs info" box — shown wherever content is still waiting on the church.
+ * Usage: <Placeholder note="What is missing" />  or  <Placeholder value={site.phone} />
+ */
+import { todoText } from '../data/site';
+
+interface Props {
+  note?: string;
+  value?: string;
+  inline?: boolean;
+}
+const { note, value, inline = false } = Astro.props;
+const text = note ?? (value ? todoText(value) : 'Content needed');
+const Tag = inline ? 'span' : 'div';
+---
+
+<Tag class:list={['todo', { 'todo--inline': inline }]} role="note" data-placeholder>
+  <strong>Needs info:</strong> {text}
+</Tag>
+
+<style>
+  .todo {
+    background: var(--todo-bg);
+    border: 2px dashed var(--todo-border);
+    color: var(--todo-ink);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    margin: 0 0 1rem;
+    font: 400 0.92rem/1.5 var(--font-sans);
+    text-align: left;
+  }
+  .todo strong { font-weight: 700; }
+  .todo--inline {
+    display: inline;
+    padding: 0.1rem 0.4rem;
+    margin: 0;
+    border-width: 1.5px;
+    border-radius: 4px;
+    font-size: 0.85em;
+  }
+</style>

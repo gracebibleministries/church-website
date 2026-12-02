@@ -1,0 +1,34 @@
+# Editing the Grace Bible Ministries website
+
+You don't need to know any code. You ask Claude for the change in plain English, check a
+preview, and say "publish."
+
+## Getting set up (one time)
+
+1. Sign in to Claude (claude.ai) with the church's account.
+2. Open **Claude Code** (on the web at claude.ai/code, or in the Claude desktop app).
+3. Choose the **church-website** repository from the church's GitHub when starting a session.
+   (If you don't see it, connect GitHub at claude.ai/connect-github.)
+
+## Making a change
+
+1. **Ask for it.** For example:
+   - "Change the Sunday service time to 10am."
+   - "Add an announcement: Church picnic June 14 at Pateros city park after service. Remove it after June 15."
+   - "Add Thanksgiving Eve service, Wednesday Nov 25 at 6pm."
+   - "Our new study is Romans — 'The Gospel of God.' Make it the current study and move Nehemiah to past studies." (paste a paragraph description if you have one)
+   - "Add Pastor John Smith to the leadership page." (attach a photo)
+2. **Check the preview.** Claude will give you a preview link. Open it and look over the change.
+   Nothing is live yet.
+3. **Publish.** Tell Claude "looks good, publish it." The live site updates in about a minute.
+
+Changed your mind? Just say "undo the last change." Every change is saved in history.
+
+## Good to know
+
+- **Contact & prayer form submissions** show up in Netlify (app.netlify.com → the site → Forms),
+  and are emailed to the address set up there.
+- **Online giving** is handled by Church Center — that's managed in Planning Center, not here.
+- **Sermons** are posted to Spotify and Apple Podcasts; the website links to them automatically.
+- **Past events** drop off the site automatically the next time any change is published.
+- If something looks wrong or Claude gets stuck, contact your web admin.

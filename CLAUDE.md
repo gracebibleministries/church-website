@@ -1,0 +1,70 @@
+# Grace Bible Ministries website — instructions for Claude
+
+This is the website for Grace Bible Ministries, a nondenominational church in Brewster, WA.
+The people asking for changes are usually **church staff, not developers**. Keep replies plain,
+short, and free of jargon. Never paste code at them unless asked.
+
+## How publishing works
+
+- The site is built with Astro and hosted on Netlify. Every push to `main` goes live in about a minute.
+- **Never commit directly to `main`.** Make changes on a new branch, open a pull request, and give the
+  person the Netlify **Deploy Preview** link (Netlify posts it on the pull request) so they can check it.
+- Only merge when the person says it looks good (e.g. "publish it", "looks good", "merge").
+- Run `npm run build` before pushing. If it fails, fix it — never push a failing build.
+- When done, tell the person in one or two sentences what changed and give them the preview link.
+
+## Where content lives (edit these, not the layout)
+
+| To change… | Edit |
+|---|---|
+| Address, service times, phone, email, giving/podcast/social links, menu | `src/data/site.ts` |
+| Purpose, mission, "What to expect", home page verses | `src/data/ministry.ts` |
+| Announcements (home page) | `src/content/announcements/*.md` — one file each |
+| Events (weekly or one-time) | `src/content/events/*.md` — one file each |
+| Bible studies (current/past) | `src/content/studies/*.md` — one file each |
+| Leadership team | `src/content/leadership/*.md`, photos in `src/content/leadership/photos/` |
+| About, Statement of Faith, Giving, Kids, Prayer text | `src/content/pages/*.md` |
+| Photos used on the home/visit pages | `src/assets/` |
+
+The fields each file needs are defined (with comments) in `src/content.config.ts`. Copy an existing
+file in the same folder as a starting point. File names become web addresses: use lowercase-with-dashes.
+
+### Common requests
+
+- **Add an announcement:** new file in `src/content/announcements/`, with `title`, `date` (today), and
+  `expires` (the day after it stops being relevant) so it disappears on its own.
+- **Add a one-time event:** new file in `src/content/events/` with `repeats: once`, `date: YYYY-MM-DD`,
+  `startTime`, optional `endTime`, and `summary`. Past events drop off automatically when the site is rebuilt.
+- **New study series:** set the old study's `status` to `past`, add a new file with `status: current`.
+  Only one study should be `current`.
+- **Change a service time:** `services` in `src/data/site.ts`. Also check `src/data/ministry.ts`
+  ("Come as you are") and `src/content/events/sunday-service.md`, which repeat it.
+- **Leader photo:** save it to `src/content/leadership/photos/firstname-lastname.jpg` and set
+  `photo: ./photos/firstname-lastname.jpg` in that person's file.
+
+## Placeholders
+
+Values starting with `TODO:` and `placeholder:` notes in frontmatter show a yellow "Needs info" box on the site.
+When the church supplies the real information, replace the `TODO:` value / delete the `placeholder:` line.
+`npm run placeholders` lists everything still outstanding. The site should have none at launch.
+
+## Rules
+
+- **Doctrine is the church's own wording.** Never rewrite, reword, "improve", or summarize the Statement of Faith
+  (`src/content/pages/beliefs.md`), purpose, or mission text unless explicitly asked. Fixing an obvious typo is
+  fine only when the person asks for typo fixes.
+- Bible quotations: don't change wording or translation unless asked.
+- Don't change the design, layout, colors, or code (`src/components`, `src/layouts`, `src/styles`, `src/pages`)
+  for a content request. If a request needs a layout change, say so and ask before doing it.
+- Don't add new services, tracking scripts, or third-party embeds without asking.
+- Don't put personal phone numbers or emails on the site unless the person confirms they're meant to be public.
+- Keep `netlify.toml` redirects — they keep old links from the previous website working.
+- Forms (contact, prayer) are handled by Netlify Forms; the `data-netlify` attributes and hidden
+  `form-name` inputs must stay. Submissions are in the Netlify dashboard under Forms.
+
+## Commands
+
+- `npm install` — first time only
+- `npm run dev` — local preview at http://localhost:4321
+- `npm run build` — type-check and build (must pass before pushing)
+- `npm run placeholders` — list content still needed from the church

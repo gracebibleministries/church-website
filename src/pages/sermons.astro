@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout title="Sermons" description="Listen to Sunday Bible teaching from Grace Bible Ministries on Spotify and Apple Podcasts.">
+  <PageHeader eyebrow="Sermons" title="Listen to Sunday teaching" intro="Each Sunday’s teaching is posted to Spotify and Apple Podcasts, so you can catch up or listen again during the week." />
+  <section class="section">
+    <div class="container two">
+      <div>
+        <iframe
+          title="Grace Bible Ministries on Spotify"
+          src={`https://open.spotify.com/embed/show/${site.links.spotifyShowId}?utm_source=generator`}
+          width="100%"
+          height="352"
+          loading="lazy"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          style="border:0;border-radius:14px"
+        ></iframe>
+      </div>
+      <div class="options">
+        <a class="card option" href={site.links.spotify} target="_blank" rel="noopener">
+          <h2>Spotify</h2>
+          <p>Follow the show to get new teachings automatically.</p>
+          <span>Open in Spotify →</span>
+        </a>
+        <a class="card option" href={site.links.applePodcasts} target="_blank" rel="noopener">
+          <h2>Apple Podcasts</h2>
+          <p>Subscribe on iPhone, iPad, or Mac.</p>
+          <span>Open in Apple Podcasts →</span>
+        </a>
+        <p class="note">Want to know what book we’re in? <a href="/studies/">See our current study</a>.</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .two { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
+  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+  .options { display: grid; gap: 1rem; }
+  .option { text-decoration: none; color: inherit; transition: transform 0.15s, border-color 0.15s; }
+  .option:hover { transform: translateY(-2px); border-color: var(--teal-600); color: inherit; }
+  .option h2 { font-size: var(--step-1); margin-bottom: 0.3rem; }
+  .option p { color: var(--ink-soft); margin-bottom: 0.5rem; }
+  .option span { font-weight: 600; color: var(--teal-700); }
+  .note { color: var(--ink-soft); }
+</style>

@@ -1,0 +1,30 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  intro?: string;
+}
+const { eyebrow, title, intro } = Astro.props;
+---
+
+<section class="page-header">
+  <div class="container">
+    {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+    <h1>{title}</h1>
+    {intro && <p class="lead">{intro}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .page-header {
+    padding-block: clamp(3rem, 8vw, 5.5rem) clamp(2rem, 5vw, 3.5rem);
+    background:
+      radial-gradient(1200px 400px at 85% -10%, var(--teal-100), transparent 60%),
+      radial-gradient(800px 300px at 0% 120%, var(--olive-100), transparent 60%),
+      var(--cream-50);
+    border-bottom: 1px solid var(--line);
+  }
+  h1 { max-width: 18ch; }
+  .lead { max-width: 60ch; margin-bottom: 0; }
+</style>

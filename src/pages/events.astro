@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import EventCard from '../components/EventCard.astro';
+import { getEvents } from '../lib/content';
+import { site } from '../data/site';
+
+const { weekly, upcoming } = await getEvents();
+---
+
+<BaseLayout title="Events" description="Weekly gatherings and upcoming events at Grace Bible Ministries in Brewster, WA.">
+  <PageHeader eyebrow="Events" title="Gather with us" intro="Our regular weekly schedule and upcoming special events." />
+
+  <section class="section">
+    <div class="container">
+      <h2>Every week</h2>
+      <div class="grid grid--2">{weekly.map((e) => <EventCard event={e} showDetails />)}</div>
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="container">
+      <h2>Coming up</h2>
+      {
+        upcoming.length ? (
+          <div class="grid grid--2">{upcoming.map((e) => <EventCard event={e} showDetails />)}</div>
+        ) : (
+          <p class="lead">
+            No special events are scheduled right now. Follow us on{' '}
+            <a href={site.links.instagram} target="_blank" rel="noopener">Instagram</a> for the latest updates.
+          </p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>

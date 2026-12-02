@@ -1,0 +1,309 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EventCard from '../components/EventCard.astro';
+import Placeholder from '../components/Placeholder.astro';
+import heroPhoto from '../assets/church-valley.webp';
+import frontPhoto from '../assets/church-front.webp';
+import { site, fullAddress } from '../data/site';
+import { heroVerse, welcomeVerse, whatToExpect, purpose, mission } from '../data/ministry';
+import { getAnnouncements, getEvents, getStudies } from '../lib/content';
+
+const announcements = await getAnnouncements();
+const rendered = await Promise.all(announcements.slice(0, 3).map(async (a) => ({ a, Content: (await render(a)).Content })));
+const { weekly, upcoming } = await getEvents();
+const studies = await getStudies();
+const current = studies.find((s) => s.data.status === 'current');
+const service = site.services[0];
+---
+
+<BaseLayout>
+  <!-- Hero -->
+  <section class="hero">
+    <Image src={heroPhoto} alt="" class="hero-img" widths={[640, 1000]} sizes="100vw" loading="eager" fetchpriority="high" />
+    <div class="hero-overlay"></div>
+    <div class="container hero-inner">
+      <span class="eyebrow">Brewster, Washington</span>
+      <h1>{site.tagline}</h1>
+      <blockquote class="verse hero-verse">
+        “{heroVerse.text}”
+        <cite>{heroVerse.reference}</cite>
+      </blockquote>
+      <div class="btn-row">
+        <a href="/visit/" class="btn btn--light">Plan your visit</a>
+        <a href="/sermons/" class="btn btn--ghost-light">Listen to sermons</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Service strip -->
+  <div class="container">
+    <div class="strip card">
+      <div>
+        <span class="k">Sunday service</span>
+        <span class="v">{service.time}</span>
+      </div>
+      <div>
+        <span class="k">Location</span>
+        <span class="v"><a href={site.links.maps} target="_blank" rel="noopener">{fullAddress}</a></span>
+      </div>
+      <div>
+        <span class="k">Families</span>
+        <span class="v">Nursery available</span>
+      </div>
+      <a href="/visit/" class="btn btn--primary">Get directions</a>
+    </div>
+  </div>
+
+  <!-- Welcome -->
+  <section class="section">
+    <div class="container welcome">
+      <div>
+        <span class="eyebrow">Welcome</span>
+        <h2>A church built on the Word of God and the grace of God</h2>
+        <p class="lead">
+          Grace Bible Ministries is a nondenominational church that has been teaching the Bible verse by verse in Brewster
+          since {site.founded}. Whether you’re exploring faith or looking for a church home, we’d love to meet you.
+        </p>
+        <a href="/about/" class="btn btn--outline">About our church</a>
+      </div>
+      <blockquote class="verse welcome-verse">
+        “{welcomeVerse.text}”
+        <cite>{welcomeVerse.reference}</cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- What to expect -->
+  <section class="section section--tint">
+    <div class="container">
+      <span class="eyebrow">What to expect</span>
+      <h2>Your first Sunday</h2>
+      <div class="grid grid--3 expect">
+        {
+          whatToExpect.map((item, i) => (
+            <div class="card">
+              <span class="num">0{i + 1}</span>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Current study + announcements -->
+  <section class="section">
+    <div class="container split">
+      <div>
+        <span class="eyebrow">Current study</span>
+        {
+          current ? (
+            <div class="feature">
+              <p class="book">{current.data.book}</p>
+              <h2>{current.data.title}</h2>
+              <p class="lead">{current.data.summary}</p>
+              {current.data.placeholder && <Placeholder note={current.data.placeholder} />}
+              <div class="btn-row">
+                <a href={`/studies/${current.id}/`} class="btn btn--primary">About this study</a>
+                <a href="/studies/" class="btn btn--outline">All studies</a>
+              </div>
+            </div>
+          ) : (
+            <p>
+              <a href="/studies/">See our studies</a>
+            </p>
+          )
+        }
+      </div>
+      <div>
+        <span class="eyebrow">Announcements</span>
+        <ul class="announcements">
+          {
+            rendered.map(({ a, Content }) => (
+              <li>
+                <h3>{a.data.title}</h3>
+                <div class="a-body"><Content /></div>
+                {a.data.link && <a href={a.data.link.href} class="a-link">{a.data.link.label} →</a>}
+                {a.data.placeholder && <Placeholder note={a.data.placeholder} />}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- This week -->
+  <section class="section section--tint">
+    <div class="container">
+      <div class="head-row">
+        <div>
+          <span class="eyebrow">Gather with us</span>
+          <h2>Every week at Grace</h2>
+        </div>
+        <a href="/events/" class="btn btn--outline">All events</a>
+      </div>
+      <div class="grid grid--2">
+        {[...weekly, ...upcoming.slice(0, 2)].map((e) => <EventCard event={e} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Purpose & mission -->
+  <section class="section section--teal">
+    <div class="container">
+      <div class="purpose">
+        <span class="eyebrow">Our purpose</span>
+        <p class="purpose-text">{purpose.text}</p>
+      </div>
+      <div class="grid grid--4 pillars">
+        {
+          mission.map((m) => (
+            <div class="pillar">
+              <h3>{m.title}</h3>
+              <p>{m.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Visit -->
+  <section class="section">
+    <div class="container visit">
+      <Image src={frontPhoto} alt="The Grace Bible Ministries church building in Brewster, Washington" widths={[480, 800, 1000]} sizes="(max-width: 860px) 100vw, 50vw" class="visit-img" />
+      <div>
+        <span class="eyebrow">Come join us</span>
+        <h2>We’d love to see you Sunday</h2>
+        <p class="lead">{service.day}s, {service.time}</p>
+        <p>{fullAddress}</p>
+        <div class="btn-row">
+          <a href="/visit/" class="btn btn--primary">Plan your visit</a>
+          <a href="/give/" class="btn btn--outline">Give online</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: min(88vh, 760px);
+    display: grid;
+    align-items: end;
+    color: var(--white);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .hero :global(.hero-img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 40%;
+    z-index: -2;
+  }
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(180deg, rgb(0 30 40 / 0.15) 0%, rgb(0 30 40 / 0.35) 40%, rgb(0 25 35 / 0.85) 100%),
+      linear-gradient(90deg, rgb(0 25 35 / 0.55), transparent 70%);
+  }
+  .hero-inner { padding-block: 7rem 6.5rem; }
+  .hero h1 { color: var(--white); max-width: 14ch; font-size: clamp(2.6rem, 1.6rem + 4.5vw, 5rem); }
+  .hero .eyebrow { color: var(--olive-500); }
+  .hero-verse { max-width: 40ch; font-size: var(--step-1); margin-bottom: 2rem; opacity: 0.95; }
+
+  .strip {
+    position: relative;
+    z-index: 2;
+    margin-top: -3.5rem;
+    display: grid;
+    grid-template-columns: auto 1.6fr auto auto;
+    gap: 1.5rem 2.5rem;
+    align-items: center;
+  }
+  .strip .k {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .strip .v { font-weight: 600; color: var(--ink); }
+  .strip .v a { color: inherit; }
+  @media (max-width: 860px) {
+    .strip { grid-template-columns: 1fr 1fr; }
+    .strip > div:nth-child(2) { grid-column: 1 / -1; order: 3; }
+    .strip .btn { grid-column: 1 / -1; order: 4; }
+  }
+
+  .welcome {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+  }
+  .welcome-verse {
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border-left: 4px solid var(--olive-500);
+    background: var(--cream-100);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    color: var(--teal-800);
+    font-size: var(--step-1);
+  }
+  @media (max-width: 860px) {
+    .welcome { grid-template-columns: 1fr; }
+  }
+
+  .expect { margin-top: 2rem; }
+  .num { font-family: var(--font-serif); font-size: 1.6rem; color: var(--olive-500); }
+  .expect h3 { font-size: var(--step-1); margin-top: 0.5rem; }
+  .expect p { margin: 0; color: var(--ink-soft); }
+
+  .split {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: clamp(2rem, 6vw, 5rem);
+  }
+  @media (max-width: 860px) {
+    .split { grid-template-columns: 1fr; }
+  }
+  .book { font-family: var(--font-serif); font-style: italic; font-size: var(--step-1); color: var(--olive-600); margin-bottom: 0.25rem; }
+  .announcements { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; }
+  .announcements li { padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
+  .announcements li:last-child { border-bottom: 0; }
+  .announcements h3 { font-size: var(--step-1); margin-bottom: 0.3rem; }
+  .a-body :global(p) { margin-bottom: 0.5rem; color: var(--ink-soft); }
+  .a-link { font-weight: 600; text-decoration: none; display: inline-block; margin-bottom: 0.5rem; }
+
+  .head-row { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
+  .head-row h2 { margin-bottom: 0; }
+
+  .purpose { max-width: 62rem; }
+  .purpose-text { font-family: var(--font-serif); font-size: var(--step-2); line-height: 1.35; color: var(--white); }
+  .pillars { margin-top: 3rem; }
+  .pillar { border-top: 2px solid var(--olive-500); padding-top: 1.25rem; }
+  .pillar h3 { font-size: var(--step-1); }
+  .pillar p { color: rgb(255 255 255 / 0.78); font-size: 0.97rem; margin: 0; }
+
+  .visit {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 6vw, 4.5rem);
+    align-items: center;
+  }
+  .visit :global(.visit-img) { border-radius: var(--radius); box-shadow: var(--shadow); width: 100%; }
+  @media (max-width: 860px) {
+    .visit { grid-template-columns: 1fr; }
+  }
+</style>

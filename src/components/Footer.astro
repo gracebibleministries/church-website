@@ -1,0 +1,88 @@
+---
+import { Image } from 'astro:assets';
+import logoWhite from '../assets/logo-white.png';
+import { site, fullAddress, isTodo } from '../data/site';
+import Placeholder from './Placeholder.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container cols">
+    <div class="about">
+      <Image src={logoWhite} alt={site.name} width={170} />
+      <p>A nondenominational church in Brewster, Washington, teaching the Word of God verse by verse.</p>
+    </div>
+
+    <div>
+      <h2>Sunday</h2>
+      {site.services.map((s) => <p class="strong">{s.time}</p>)}
+      <p>
+        <a href={site.links.maps} target="_blank" rel="noopener">{fullAddress}</a>
+      </p>
+    </div>
+
+    <div>
+      <h2>Contact</h2>
+      <p>{isTodo(site.phone) ? <Placeholder note="Phone number" inline /> : <a href={`tel:${site.phone}`}>{site.phone}</a>}</p>
+      <p>{isTodo(site.email) ? <Placeholder note="Email address" inline /> : <a href={`mailto:${site.email}`}>{site.email}</a>}</p>
+      <p class="small">
+        Mail: {isTodo(site.mailingAddress) ? <Placeholder note="PO Box" inline /> : site.mailingAddress}
+      </p>
+    </div>
+
+    <div>
+      <h2>Explore</h2>
+      <ul class="links">
+        <li><a href="/visit/">Plan a visit</a></li>
+        <li><a href="/leadership/">Leadership</a></li>
+        <li><a href="/prayer/">Prayer requests</a></li>
+        <li><a href="/give/">Give online</a></li>
+        <li><a href={site.links.instagram} target="_blank" rel="noopener">Instagram</a></li>
+        {!isTodo(site.links.facebook) && <li><a href={site.links.facebook} target="_blank" rel="noopener">Facebook</a></li>}
+      </ul>
+    </div>
+  </div>
+  <div class="container base">
+    <p>© {year} {site.name}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--slate-900);
+    color: rgb(255 255 255 / 0.78);
+    padding-top: clamp(3rem, 7vw, 4.5rem);
+    font-size: 0.97rem;
+  }
+  .cols {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  }
+  .about { grid-column: span 1; }
+  .about img { width: 150px; margin-bottom: 1rem; }
+  h2 {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--olive-500);
+    margin-bottom: 0.9rem;
+  }
+  p { margin-bottom: 0.5rem; }
+  .strong { color: var(--white); font-weight: 600; }
+  .small { font-size: 0.9rem; }
+  a { color: var(--white); text-decoration: none; }
+  a:hover { color: var(--olive-500); text-decoration: underline; }
+  .links { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+  .base {
+    margin-top: 2.5rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+    font-size: 0.85rem;
+    color: rgb(255 255 255 / 0.55);
+  }
+  .base p { margin: 0; }
+</style>

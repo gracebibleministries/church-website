@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+---
+
+<BaseLayout title="Thank you">
+  <PageHeader eyebrow="Message sent" title="Thank you" intro="We’ve received your message and will be in touch soon.">
+    <p class="back"><a href="/" class="btn btn--primary">Back to home</a></p>
+  </PageHeader>
+</BaseLayout>
+<style>.back { margin-top: 1.5rem; }</style>

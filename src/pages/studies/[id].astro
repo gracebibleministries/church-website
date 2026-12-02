@@ -1,0 +1,44 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Placeholder from '../../components/Placeholder.astro';
+import { site } from '../../data/site';
+
+export async function getStaticPaths() {
+  const studies = await getCollection('studies');
+  return studies.map((study) => ({ params: { id: study.id }, props: { study } }));
+}
+
+interface Props {
+  study: CollectionEntry<'studies'>;
+}
+const { study } = Astro.props;
+const { Content } = await render(study);
+const label = { current: 'Current study', upcoming: 'Coming up', past: 'Past study' }[study.data.status];
+---
+
+<BaseLayout title={study.data.title} description={study.data.summary}>
+  <PageHeader eyebrow={`${label} · ${study.data.book}`} title={study.data.title} intro={study.data.subtitle ?? study.data.summary} />
+  <section class="section">
+    <div class="container narrow">
+      {study.data.placeholder && <Placeholder note={study.data.placeholder} />}
+      <article class="prose"><Content /></article>
+      <div class="card listen">
+        <h2>Listen to the teaching</h2>
+        <p>Sunday teachings are posted to Spotify and Apple Podcasts.</p>
+        <div class="btn-row">
+          <a href={site.links.spotify} class="btn btn--primary" target="_blank" rel="noopener">Spotify</a>
+          <a href={site.links.applePodcasts} class="btn btn--outline" target="_blank" rel="noopener">Apple Podcasts</a>
+        </div>
+      </div>
+      <p><a href="/studies/">← All studies</a></p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .listen { margin: 3rem 0 2rem; }
+  .listen h2 { font-size: var(--step-1); }
+</style>

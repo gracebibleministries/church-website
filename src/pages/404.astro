@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+---
+
+<BaseLayout title="Page not found">
+  <PageHeader eyebrow="404" title="We couldn’t find that page" intro="It may have moved when we updated our website.">
+    <p class="links"><a href="/" class="btn btn--primary">Home</a> <a href="/visit/" class="btn btn--outline">Plan a visit</a></p>
+  </PageHeader>
+</BaseLayout>
+<style>.links { margin-top: 1.5rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }</style>

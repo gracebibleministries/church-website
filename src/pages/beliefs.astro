@@ -1,0 +1,43 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+
+const entry = (await getEntry('pages', 'beliefs'))!;
+const { Content, headings } = await render(entry);
+const sections = headings.filter((h) => h.depth === 2);
+---
+
+<BaseLayout title="Statement of Faith" description="What Grace Bible Ministries believes about the Bible, God, salvation, the Church, and the future.">
+  <PageHeader eyebrow="Beliefs" title="Statement of Faith" intro="What we believe and teach, grounded in the literal, historical, and grammatical interpretation of Scripture." />
+  <section class="section">
+    <div class="container layout">
+      <nav class="toc" aria-label="Statement of Faith sections">
+        <details open>
+          <summary>Sections</summary>
+          <ol>
+            {sections.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+          </ol>
+        </details>
+      </nav>
+      <article class="prose beliefs"><Content /></article>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .layout { display: grid; grid-template-columns: 260px 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+  .toc { position: sticky; top: 6rem; max-height: calc(100vh - 7rem); overflow-y: auto; font-size: 0.92rem; }
+  .toc summary { font-weight: 600; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--olive-600); cursor: pointer; margin-bottom: 0.75rem; }
+  .toc ol { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }
+  .toc a { display: block; padding: 0.3rem 0 0.3rem 1rem; margin-left: -2px; border-left: 2px solid transparent; color: var(--ink-soft); text-decoration: none; }
+  .toc a:hover { color: var(--teal-700); border-left-color: var(--teal-600); }
+  .beliefs :global(h2:first-child) { margin-top: 0; }
+  .beliefs :global(h2) { padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .beliefs :global(h2:first-child) { border-top: 0; padding-top: 0; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .toc { position: static; max-height: none; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.25rem; }
+    .toc details:not([open]) summary { margin-bottom: 0; }
+  }
+</style>

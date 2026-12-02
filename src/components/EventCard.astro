@@ -1,0 +1,60 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import Placeholder from './Placeholder.astro';
+
+interface Props {
+  event: CollectionEntry<'events'>;
+  showDetails?: boolean;
+}
+const { event, showDetails = false } = Astro.props;
+const e = event.data;
+const { Content } = await render(event);
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const when =
+  e.repeats === 'weekly'
+    ? `Every ${e.day}`
+    : e.endDate
+      ? `${fmt(e.date!)} – ${fmt(e.endDate)}`
+      : fmt(e.date!);
+const badge = e.repeats === 'weekly' ? e.day!.slice(0, 3) : e.date!.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+---
+
+<article class="event card">
+  <div class="badge" aria-hidden="true">{badge}</div>
+  <div>
+    <h3>{e.title}</h3>
+    <p class="when">
+      {when} · {e.startTime}{e.endTime && `–${e.endTime}`}
+      {e.location && <> · {e.location}</>}
+    </p>
+    {e.audience && <p class="aud">{e.audience}</p>}
+    <p>{e.summary}</p>
+    {e.placeholder && <Placeholder note={e.placeholder} />}
+    {showDetails && <div class="more"><Content /></div>}
+  </div>
+</article>
+
+<style>
+  .event { display: grid; grid-template-columns: auto 1fr; gap: 1.1rem; align-items: start; }
+  .badge {
+    display: grid;
+    place-items: center;
+    width: 64px; height: 64px;
+    border-radius: 14px;
+    background: var(--teal-100);
+    color: var(--teal-800);
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    text-align: center;
+    line-height: 1.1;
+    letter-spacing: 0.04em;
+  }
+  h3 { font-size: var(--step-1); margin-bottom: 0.25rem; }
+  .when { font-weight: 600; color: var(--teal-700); margin-bottom: 0.3rem; font-size: 0.95rem; }
+  .aud { font-size: 0.9rem; color: var(--ink-muted); margin-bottom: 0.5rem; }
+  p:last-child { margin-bottom: 0; }
+  .more :global(p) { margin-bottom: 0; color: var(--ink-soft); font-size: 0.95rem; }
+</style>

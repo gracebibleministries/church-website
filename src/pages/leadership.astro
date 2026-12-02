@@ -1,0 +1,49 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Placeholder from '../components/Placeholder.astro';
+import { isTodo, todoText } from '../data/site';
+
+const people = (await getCollection('leadership')).sort((a, b) => a.data.order - b.data.order);
+const cards = await Promise.all(people.map(async (p) => ({ p, Content: (await render(p)).Content })));
+const initials = (name: string) =>
+  isTodo(name) ? '?' : name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+const show = (v: string) => (isTodo(v) ? todoText(v) : v);
+---
+
+<BaseLayout title="Leadership" description="Meet the leadership team of Grace Bible Ministries in Brewster, WA.">
+  <PageHeader eyebrow="Leadership" title="Meet our leadership team" intro="The people who serve, teach, and shepherd at Grace Bible Ministries." />
+  <section class="section">
+    <div class="container grid grid--3">
+      {
+        cards.map(({ p, Content }) => (
+          <article class="card person">
+            {p.data.photo ? (
+              <Image src={p.data.photo} alt={p.data.name} width={480} class="photo" />
+            ) : (
+              <div class="photo initials" aria-hidden="true">{initials(p.data.name)}</div>
+            )}
+            <h2 class:list={{ todo: isTodo(p.data.name) }}>{show(p.data.name)}</h2>
+            <p class:list={['role', { todo: isTodo(p.data.role) }]}>{show(p.data.role)}</p>
+            <div class="bio"><Content /></div>
+            {p.data.email && <a href={`mailto:${p.data.email}`}>{p.data.email}</a>}
+            {p.data.placeholder && <Placeholder note={p.data.placeholder} />}
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .person { display: flex; flex-direction: column; }
+  .person :global(.photo) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; margin-bottom: 1.25rem; }
+  .initials { display: grid; place-items: center; background: linear-gradient(135deg, var(--teal-100), var(--olive-100)); font-family: var(--font-serif); font-size: 3rem; color: var(--teal-700); }
+  h2 { font-size: var(--step-2); margin-bottom: 0.15rem; }
+  .role { font-weight: 600; color: var(--olive-600); margin-bottom: 0.75rem; }
+  .todo { color: var(--todo-ink); font-style: italic; }
+  h2.todo { font-size: var(--step-1); }
+  .bio :global(p) { color: var(--ink-soft); }
+</style>
