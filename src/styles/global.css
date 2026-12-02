@@ -32,9 +32,7 @@
   --accent-ink: var(--teal-700);
 
   --font-serif: 'Playfair Display Variable', 'Playfair Display', Georgia, 'Times New Roman', serif;
-  /* Freight Sans Pro is a licensed font (Adobe Fonts name: freight-sans-pro). Until its web font is
-     loaded (see BaseLayout.astro), browsers fall back to Inter. */
-  --font-sans: 'freight-sans-pro', 'Freight Sans Pro', 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'PT Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.9rem);
   --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
