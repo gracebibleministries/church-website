@@ -72,6 +72,10 @@ const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(fullAddress)}
   </section>
 </BaseLayout>
 
+<script>
+  import '../scripts/captcha-guard';
+</script>
+
 <style>
   .info { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
   .info h2 { font-size: var(--step-1); }

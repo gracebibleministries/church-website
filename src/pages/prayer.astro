@@ -31,6 +31,10 @@ const { Content } = await render(page);
   </section>
 </BaseLayout>
 
+<script>
+  import '../scripts/captcha-guard';
+</script>
+
 <style>
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 5vw, 4rem); align-items: start; }
   @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
