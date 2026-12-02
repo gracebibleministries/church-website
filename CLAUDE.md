@@ -64,6 +64,11 @@ When the church supplies the real information, replace the `TODO:` value / delet
 - Don't add new services, tracking scripts, or third-party embeds without asking.
 - Don't put personal phone numbers or emails on the site unless the person confirms they're meant to be public.
 - Keep `netlify.toml` redirects — they keep old links from the previous website working.
+- **Online giving** runs through Stripe: the form on `src/pages/give.astro` posts to
+  `netlify/functions/give.mts`, which needs the `STRIPE_SECRET_KEY` environment variable in Netlify.
+  Never put a Stripe key in the code or in chat. Don't change the giving function for a content request;
+  giving wording lives in `src/content/pages/giving.md`. Donations, receipts, refunds and donor records are
+  managed in the Stripe dashboard, not here.
 - Forms (contact, prayer) are handled by Netlify Forms; the `data-netlify` attributes and hidden
   `form-name` inputs must stay. Submissions are in the Netlify dashboard under Forms.
 

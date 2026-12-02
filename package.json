@@ -15,6 +15,7 @@
     "@fontsource/pt-sans": "^5.3.0",
     "astro": "^7.4.14",
     "lucide-static": "^1.86.0",
+    "stripe": "^23.2.0",
     "typescript": "^6.0.3"
   },
   "engines": {

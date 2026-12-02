@@ -29,7 +29,9 @@ Changed your mind? Just say "undo the last change." Every change is saved in his
 
 - **Contact & prayer form submissions** show up in Netlify (app.netlify.com → the site → Forms),
   and are emailed to the address set up there.
-- **Online giving** is handled by Church Center — that's managed in Planning Center, not here.
+- **Online giving** is handled by Stripe. Donations, receipts, refunds and monthly donors are all in the
+  Stripe dashboard (dashboard.stripe.com), not on the website. Monthly donors can change or cancel their gift
+  with the link on the Give page.
 - **Sermons** are posted to Spotify and Apple Podcasts; the website links to them automatically.
 - **Past events** drop off the site automatically the next time any change is published.
 - If something looks wrong or Claude gets stuck, contact your web admin.
