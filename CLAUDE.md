@@ -69,6 +69,10 @@ When the church supplies the real information, replace the `TODO:` value / delet
   Never put a Stripe key in the code or in chat. Don't change the giving function for a content request;
   giving wording lives in `src/content/pages/giving.md`. Donations, receipts, refunds and donor records are
   managed in the Stripe dashboard, not here.
+- **Form notification emails** are sent by `netlify/functions/submission-created.mts` through Resend, using the
+  template in `netlify/lib/form-email.mts`. Settings live in Netlify environment variables (`RESEND_API_KEY`,
+  `FORM_EMAIL_FROM`, `FORM_EMAIL_TO`, optional `PRAYER_EMAIL_TO`). If a form gets a new field, add it to that
+  template's field list too, or it won't appear in the email.
 - Forms (contact, prayer) are handled by Netlify Forms; the `data-netlify` attributes and hidden
   `form-name` inputs must stay. Submissions are in the Netlify dashboard under Forms.
 
