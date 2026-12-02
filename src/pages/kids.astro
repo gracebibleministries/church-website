@@ -4,6 +4,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Placeholder from '../components/Placeholder.astro';
 import Icon from '../components/Icon.astro';
+import { Image } from 'astro:assets';
+import youthPhoto from '../assets/gallery/02-youth-group-bonfire.jpg';
 
 const page = (await getEntry('pages', 'kids'))!;
 const { Content } = await render(page);
@@ -30,7 +32,8 @@ const { Content } = await render(page);
           <p>Bible lessons for children during the Sunday service.</p>
           <Placeholder note="Confirm which Sunday school classes/ages are offered." />
         </div>
-        <div class="card">
+        <div class="card youth">
+          <Image src={youthPhoto} alt="Middle school youth group gathered around a fire outside the church" widths={[480, 800]} sizes="(max-width: 860px) 100vw, 33vw" class="youth-img" />
           <span class="i"><Icon name="users" /></span>
           <span class="age">Grades 6–8</span>
           <h2>Middle school youth group</h2>
@@ -48,6 +51,8 @@ const { Content } = await render(page);
 <style>
   .intro { margin-bottom: 2rem; }
   .i { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--teal-100); color: var(--teal-700); margin-bottom: 1rem; }
+  .youth { overflow: hidden; }
+  .youth :global(.youth-img) { width: calc(100% + 2 * clamp(1.25rem, 3vw, 2rem)); max-width: none; margin: calc(-1 * clamp(1.25rem, 3vw, 2rem)) calc(-1 * clamp(1.25rem, 3vw, 2rem)) 1.25rem; aspect-ratio: 4 / 3; object-fit: cover; }
   .age { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--olive-600); }
   .card h2 { font-size: var(--step-2); margin-top: 0.3rem; }
   .card p { color: var(--ink-soft); }
