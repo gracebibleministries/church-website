@@ -6,8 +6,10 @@
  *   frequency  "once" or "monthly"
  * and the donor is redirected to Stripe's secure payment page.
  *
- * Needs one setting in Netlify (Project configuration → Environment variables):
- *   STRIPE_SECRET_KEY  a Stripe *restricted* key (rk_live_...) — never put it in the code.
+ * Settings in Netlify (Project configuration → Environment variables):
+ *   STRIPE_SECRET_KEY     a Stripe *restricted* key (rk_live_...) — never put it in the code.
+ *   SITE_RECAPTCHA_KEY    Google reCAPTCHA v2 site key (shown on the Give page; also used by Netlify Forms)
+ *   SITE_RECAPTCHA_SECRET Google reCAPTCHA v2 secret key (checked here; also used by Netlify Forms)
  *
  * No card details ever touch this site; Stripe handles payment and emails the receipt.
  */
@@ -41,12 +43,43 @@ function backToGive(origin: string, message: string) {
   return Response.redirect(url.toString(), 303);
 }
 
+/**
+ * Check the Google reCAPTCHA ("I'm not a robot") answer with Google.
+ * Uses SITE_RECAPTCHA_SECRET — the same key pair Netlify uses for the Contact and Prayer forms.
+ * Returns true when the check passes, or when no secret is configured (captcha not set up yet).
+ */
+export async function passesCaptcha(token: string, ip: string | null): Promise<boolean> {
+  const secret = process.env.SITE_RECAPTCHA_SECRET;
+  if (!secret) {
+    console.warn('SITE_RECAPTCHA_SECRET is not set; the Give form is not protected by reCAPTCHA.');
+    return true;
+  }
+  if (!token) return false;
+  try {
+    const body = new URLSearchParams({ secret, response: token });
+    if (ip) body.set('remoteip', ip);
+    const res = await fetch('https://www.google.com/recaptcha/api/siteverify', { method: 'POST', body });
+    const result = (await res.json()) as { success?: boolean; 'error-codes'?: string[] };
+    if (!result.success) console.warn('reCAPTCHA check failed:', result['error-codes']?.join(', '));
+    return result.success === true;
+  } catch (err) {
+    console.error('Could not reach Google reCAPTCHA:', err instanceof Error ? err.message : err);
+    return false;
+  }
+}
+
 export default async (req: Request) => {
   const origin = new URL(req.url).origin;
   if (req.method !== 'POST') return Response.redirect(new URL('/give/', origin).toString(), 303);
 
-  const gift = parseGift(await req.formData());
+  const form = await req.formData();
+  const gift = parseGift(form);
   if ('error' in gift) return backToGive(origin, gift.error);
+
+  const ip = req.headers.get('x-nf-client-connection-ip');
+  if (!(await passesCaptcha(String(form.get('g-recaptcha-response') ?? ''), ip))) {
+    return backToGive(origin, 'Please check the “I’m not a robot” box, then try again.');
+  }
 
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) {
