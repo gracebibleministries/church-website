@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Placeholder from '../components/Placeholder.astro';
+import Icon from '../components/Icon.astro';
 import frontPhoto from '../assets/church-front.webp';
 import { site, fullAddress, isTodo } from '../data/site';
 
@@ -15,16 +16,19 @@ const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(fullAddress)}
   <section class="section">
     <div class="container info">
       <div class="card">
+        <span class="i"><Icon name="clock" /></span>
         <h2>When</h2>
         {site.services.map((s) => <p><strong>{s.day}s, {s.time}</strong><br />{s.name}</p>)}
         <p class="muted">Middle school youth group meets Wednesdays, 7–8:30pm. <a href="/events/">All events</a></p>
       </div>
       <div class="card">
+        <span class="i"><Icon name="map-pin" /></span>
         <h2>Where</h2>
         <p><strong>{site.address.street}</strong><br />{site.address.city}, {site.address.state} {site.address.zip}</p>
         <a href={site.links.maps} class="btn btn--outline" target="_blank" rel="noopener">Get directions</a>
       </div>
       <div class="card">
+        <span class="i"><Icon name="baby" /></span>
         <h2>Kids</h2>
         <p>A nursery is available during the Sunday service, and we offer Sunday school for children.</p>
         <a href="/kids/">Kids &amp; youth →</a>
@@ -69,6 +73,7 @@ const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(fullAddress)}
 <style>
   .info { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
   .info h2 { font-size: var(--step-1); }
+  .i { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--teal-100); color: var(--teal-700); margin-bottom: 0.9rem; }
   .muted { color: var(--ink-muted); font-size: 0.95rem; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 5vw, 4rem); align-items: start; }
   @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }

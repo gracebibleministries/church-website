@@ -4,6 +4,8 @@ import { render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EventCard from '../components/EventCard.astro';
 import Placeholder from '../components/Placeholder.astro';
+import Icon from '../components/Icon.astro';
+import Gallery from '../components/Gallery.astro';
 import heroPhoto from '../assets/church-valley.webp';
 import frontPhoto from '../assets/church-front.webp';
 import { site, fullAddress } from '../data/site';
@@ -40,17 +42,17 @@ const service = site.services[0];
   <!-- Service strip -->
   <div class="container">
     <div class="strip card">
-      <div>
-        <span class="k">Sunday service</span>
-        <span class="v">{service.time}</span>
+      <div class="si">
+        <Icon name="clock" />
+        <div><span class="k">Sunday service</span><span class="v">{service.time}</span></div>
       </div>
-      <div>
-        <span class="k">Location</span>
-        <span class="v"><a href={site.links.maps} target="_blank" rel="noopener">{fullAddress}</a></span>
+      <div class="si">
+        <Icon name="map-pin" />
+        <div><span class="k">Location</span><span class="v"><a href={site.links.maps} target="_blank" rel="noopener">{fullAddress}</a></span></div>
       </div>
-      <div>
-        <span class="k">Families</span>
-        <span class="v">Nursery available</span>
+      <div class="si">
+        <Icon name="baby" />
+        <div><span class="k">Families</span><span class="v">Nursery available</span></div>
       </div>
       <a href="/visit/" class="btn btn--primary">Get directions</a>
     </div>
@@ -62,31 +64,31 @@ const service = site.services[0];
       <div>
         <span class="eyebrow">Welcome</span>
         <h2>A church built on the Word of God and the grace of God</h2>
-        <p class="lead">
-          Grace Bible Ministries is a nondenominational church that has been teaching the Bible verse by verse in Brewster
-          since {site.founded}. Whether you’re exploring faith or looking for a church home, we’d love to meet you.
-        </p>
+        <p class="lead">A nondenominational church in Brewster teaching the Bible verse by verse since {site.founded}.</p>
         <a href="/about/" class="btn btn--outline">About our church</a>
       </div>
-      <blockquote class="verse welcome-verse">
-        “{welcomeVerse.text}”
-        <cite>{welcomeVerse.reference}</cite>
-      </blockquote>
+      <div class="facts">
+        <div><span class="f-num">{site.founded}</span><span class="f-label">Founded</span></div>
+        <div><span class="f-num">Verse by verse</span><span class="f-label">Bible teaching</span></div>
+        <div><span class="f-num">All ages</span><span class="f-label">Nursery to adults</span></div>
+      </div>
     </div>
   </section>
 
   <!-- What to expect -->
   <section class="section section--tint">
     <div class="container">
-      <span class="eyebrow">What to expect</span>
-      <h2>Your first Sunday</h2>
+      <div class="center-head">
+        <span class="eyebrow">What to expect</span>
+        <h2>Your first Sunday</h2>
+      </div>
       <div class="grid grid--3 expect">
         {
-          whatToExpect.map((item, i) => (
-            <div class="card">
-              <span class="num">0{i + 1}</span>
+          whatToExpect.map((item) => (
+            <div class="tile">
+              <span class="tile-icon"><Icon name={item.icon} size={28} /></span>
               <h3>{item.title}</h3>
-              <p>{item.text}</p>
+              <p>{item.short}</p>
             </div>
           ))
         }
@@ -159,18 +161,21 @@ const service = site.services[0];
         <span class="eyebrow">Our purpose</span>
         <p class="purpose-text">{purpose.text}</p>
       </div>
-      <div class="grid grid--4 pillars">
+      <ul class="pillars">
         {
           mission.map((m) => (
-            <div class="pillar">
-              <h3>{m.title}</h3>
-              <p>{m.text}</p>
-            </div>
+            <li>
+              <span class="p-icon"><Icon name={m.icon} size={30} /></span>
+              <span class="p-title">{m.title}</span>
+            </li>
           ))
         }
-      </div>
+      </ul>
+      <a href="/about/#mission" class="btn btn--ghost-light">Our mission</a>
     </div>
   </section>
+
+  <Gallery />
 
   <!-- Visit -->
   <section class="section">
@@ -179,8 +184,8 @@ const service = site.services[0];
       <div>
         <span class="eyebrow">Come join us</span>
         <h2>We’d love to see you Sunday</h2>
-        <p class="lead">{service.day}s, {service.time}</p>
-        <p>{fullAddress}</p>
+        <p class="lead">{service.day}s, {service.time}<br />{fullAddress}</p>
+        <blockquote class="visit-verse">“{welcomeVerse.text}” <cite>{welcomeVerse.reference}</cite></blockquote>
         <div class="btn-row">
           <a href="/visit/" class="btn btn--primary">Plan your visit</a>
           <a href="/give/" class="btn btn--outline">Give online</a>
@@ -231,6 +236,8 @@ const service = site.services[0];
     gap: 1.5rem 2.5rem;
     align-items: center;
   }
+  .si { display: flex; gap: 0.8rem; align-items: center; }
+  .si :global(.icon) { flex: none; color: var(--teal-600); }
   .strip .k {
     display: block;
     font-size: 0.75rem;
@@ -253,22 +260,29 @@ const service = site.services[0];
     gap: clamp(2rem, 6vw, 5rem);
     align-items: center;
   }
-  .welcome-verse {
-    padding: clamp(1.5rem, 4vw, 2.5rem);
-    border-left: 4px solid var(--olive-500);
-    background: var(--cream-100);
-    border-radius: 0 var(--radius) var(--radius) 0;
-    color: var(--teal-800);
-    font-size: var(--step-1);
+  .facts { display: grid; gap: 1rem; }
+  .facts > div {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+    padding: 1.1rem 0; border-bottom: 1px solid var(--line);
   }
+  .facts > div:last-child { border-bottom: 0; }
+  .f-num { font-family: var(--font-serif); font-size: var(--step-2); color: var(--teal-700); line-height: 1.1; }
+  .f-label { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); text-align: right; }
   @media (max-width: 860px) {
     .welcome { grid-template-columns: 1fr; }
   }
 
-  .expect { margin-top: 2rem; }
-  .num { font-family: var(--font-serif); font-size: 1.6rem; color: var(--olive-500); }
-  .expect h3 { font-size: var(--step-1); margin-top: 0.5rem; }
-  .expect p { margin: 0; color: var(--ink-soft); }
+  .center-head { text-align: center; }
+  .expect { margin-top: 2.5rem; }
+  .tile { text-align: center; padding: 0 0.5rem; }
+  .tile-icon {
+    display: inline-grid; place-items: center;
+    width: 68px; height: 68px; border-radius: 50%;
+    background: var(--white); color: var(--teal-600);
+    box-shadow: var(--shadow); margin-bottom: 1.1rem;
+  }
+  .tile h3 { font-size: var(--step-1); margin-bottom: 0.35rem; }
+  .tile p { margin: 0 auto; color: var(--ink-soft); max-width: 30ch; }
 
   .split {
     display: grid;
@@ -291,10 +305,18 @@ const service = site.services[0];
 
   .purpose { max-width: 62rem; }
   .purpose-text { font-family: var(--font-serif); font-size: var(--step-2); line-height: 1.35; color: var(--white); }
-  .pillars { margin-top: 3rem; }
-  .pillar { border-top: 2px solid var(--olive-500); padding-top: 1.25rem; }
-  .pillar h3 { font-size: var(--step-1); }
-  .pillar p { color: rgb(255 255 255 / 0.78); font-size: 0.97rem; margin: 0; }
+  .pillars {
+    list-style: none; padding: 0; margin: 2.75rem 0 2.5rem;
+    display: grid; gap: 1rem; grid-template-columns: repeat(4, 1fr);
+  }
+  .pillars li {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 0.9rem;
+    padding: 1.4rem; border-radius: var(--radius);
+    background: rgb(255 255 255 / 0.07); border: 1px solid rgb(255 255 255 / 0.12);
+  }
+  .p-icon { color: var(--olive-500); }
+  .p-title { font-family: var(--font-serif); font-size: var(--step-1); color: var(--white); }
+  @media (max-width: 860px) { .pillars { grid-template-columns: 1fr 1fr; } }
 
   .visit {
     display: grid;
@@ -302,6 +324,11 @@ const service = site.services[0];
     gap: clamp(2rem, 6vw, 4.5rem);
     align-items: center;
   }
+  .visit-verse {
+    margin: 0 0 1.75rem; padding-left: 1rem; border-left: 3px solid var(--olive-500);
+    font-family: var(--font-serif); font-size: 1.05rem; line-height: 1.5; color: var(--ink-soft);
+  }
+  .visit-verse cite { display: block; margin-top: 0.4rem; font: 600 0.78rem var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; font-style: normal; color: var(--ink-muted); }
   .visit :global(.visit-img) { border-radius: var(--radius); box-shadow: var(--shadow); width: 100%; }
   @media (max-width: 860px) {
     .visit { grid-template-columns: 1fr; }

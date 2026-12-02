@@ -25,6 +25,7 @@ short, and free of jargon. Never paste code at them unless asked.
 | Leadership team | `src/content/leadership/*.md`, photos in `src/content/leadership/photos/` |
 | About, Statement of Faith, Giving, Kids, Prayer text | `src/content/pages/*.md` |
 | Photos used on the home/visit pages | `src/assets/` |
+| "Life at Grace" photo section (home page) | drop photos in `src/assets/gallery/` — they appear automatically (first 5, A–Z by file name) |
 
 The fields each file needs are defined (with comments) in `src/content.config.ts`. Copy an existing
 file in the same folder as a starting point. File names become web addresses: use lowercase-with-dashes.
@@ -39,6 +40,10 @@ file in the same folder as a starting point. File names become web addresses: us
   Only one study should be `current`.
 - **Change a service time:** `services` in `src/data/site.ts`. Also check `src/data/ministry.ts`
   ("Come as you are") and `src/content/events/sunday-service.md`, which repeat it.
+- **Add photos to the home page:** save them in `src/assets/gallery/` named like `03-easter-2027.jpg`
+  (the number sets the order). Only the first five show. Remove old ones to rotate in new ones.
+- **Home page text is kept short on purpose.** "What to expect" uses the `short` field in
+  `src/data/ministry.ts`; the full `text` appears on the About page. Keep `short` to one sentence.
 - **Leader photo:** save it to `src/content/leadership/photos/firstname-lastname.jpg` and set
   `photo: ./photos/firstname-lastname.jpg` in that person's file.
 

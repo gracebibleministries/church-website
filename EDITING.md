@@ -18,6 +18,7 @@ preview, and say "publish."
    - "Add Thanksgiving Eve service, Wednesday Nov 25 at 6pm."
    - "Our new study is Romans — 'The Gospel of God.' Make it the current study and move Nehemiah to past studies." (paste a paragraph description if you have one)
    - "Add Pastor John Smith to the leadership page." (attach a photo)
+   - "Add these photos to the home page." (attach photos — up to five show in the photo section)
 2. **Check the preview.** Claude will give you a preview link. Open it and look over the change.
    Nothing is live yet.
 3. **Publish.** Tell Claude "looks good, publish it." The live site updates in about a minute.
