@@ -83,6 +83,8 @@ const recaptchaKey = process.env.SITE_RECAPTCHA_KEY ?? '';
 </BaseLayout>
 
 <script>
+  import '../scripts/captcha-guard';
+
   const form = document.querySelector<HTMLFormElement>('.give-form');
   const amount = form?.querySelector<HTMLInputElement>('input[name="amount"]');
   const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
@@ -107,17 +109,8 @@ const recaptchaKey = process.env.SITE_RECAPTCHA_KEY ?? '';
   }
 
   // Prevent double submits while Stripe loads.
-  form?.addEventListener('submit', (event) => {
-    // If the reCAPTCHA box is on the page but not ticked yet, ask for it before going anywhere.
-    const recaptcha = (window as unknown as { grecaptcha?: { getResponse: () => string } }).grecaptcha;
-    if (form.querySelector('.g-recaptcha') && recaptcha && !recaptcha.getResponse()) {
-      event.preventDefault();
-      if (box) {
-        box.textContent = 'Please check the “I’m not a robot” box, then try again.';
-        box.hidden = false;
-      }
-      return;
-    }
+  // (The "I'm not a robot" check runs first, in captcha-guard.)
+  form?.addEventListener('submit', () => {
     if (submit) {
       submit.disabled = true;
       submit.textContent = 'Opening secure payment…';

@@ -270,5 +270,15 @@ a:hover { color: var(--teal-900); }
 .form .hint { font-weight: 400; font-size: 0.85rem; color: var(--ink-muted); }
 /* reCAPTCHA widget is a fixed 304px wide; scale it down on very narrow phones. */
 .captcha { min-height: 78px; }
+.form-error {
+  margin: -0.4rem 0 0;
+  padding: 0.65rem 0.9rem;
+  background: #fdecea;
+  border: 1.5px solid #e0a39b;
+  border-radius: var(--radius-sm);
+  color: #8a2c20;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
 @media (max-width: 360px) { .captcha { transform: scale(0.9); transform-origin: 0 0; } }
 .form-row { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
