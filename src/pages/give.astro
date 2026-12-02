@@ -3,23 +3,64 @@ import { getEntry, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Placeholder from '../components/Placeholder.astro';
+import Icon from '../components/Icon.astro';
 import { site, isTodo } from '../data/site';
 
 const giving = (await getEntry('pages', 'giving'))!;
 const { Content } = await render(giving);
+const presets = [25, 50, 100, 250];
 ---
 
-<BaseLayout title="Give" description="Support the ministry of Grace Bible Ministries online or by check.">
+<BaseLayout title="Give" description="Give to Grace Bible Ministries online, one-time or monthly, or by check.">
   <PageHeader eyebrow="Grace giving" title="Supporting Grace Bible Ministries" />
   <section class="section">
     <div class="container two">
       <div class="prose"><Content /></div>
       <div class="ways">
-        <div class="card way">
+        <div class="card way" id="give-online">
+          <span class="i"><Icon name="gift" /></span>
           <h2>Give online</h2>
-          <p>Give securely through Church Center. One-time or recurring gifts.</p>
-          <a href={site.links.giving} class="btn btn--primary" target="_blank" rel="noopener">Give now</a>
+
+          <p class="give-error" role="alert" hidden></p>
+
+          <!-- Posts to the Stripe function in netlify/functions/give.mts. Works without JavaScript. -->
+          <form method="POST" action="/api/give" class="form give-form">
+            <fieldset class="freq">
+              <legend class="visually-hidden">How often</legend>
+              <label><input type="radio" name="frequency" value="once" checked /> <span>One time</span></label>
+              <label><input type="radio" name="frequency" value="monthly" /> <span>Monthly</span></label>
+            </fieldset>
+
+            <div class="presets" aria-hidden="true">
+              {presets.map((p) => <button type="button" class="preset" data-amount={p} tabindex="-1">${p}</button>)}
+            </div>
+
+            <label>
+              Amount
+              <span class="money">
+                <span class="dollar" aria-hidden="true">$</span>
+                <input name="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" required pattern="\$?\s*[0-9,]+(\.[0-9]{1,2})?" title="Enter an amount, like 50 or 25.50" />
+              </span>
+            </label>
+
+            <button type="submit" class="btn btn--primary">Continue to secure payment</button>
+            <p class="fine">
+              Payments are processed securely by Stripe. You’ll get an email receipt. Card details never touch this website.
+            </p>
+          </form>
+
+          <p class="manage">
+            Already give monthly?
+            {
+              isTodo(site.links.manageGiving) ? (
+                <Placeholder value={site.links.manageGiving} inline />
+              ) : (
+                <a href={site.links.manageGiving} target="_blank" rel="noopener">Change or cancel your gift</a>
+              )
+            }
+          </p>
         </div>
+
         <div class="card way">
           <h2>Give by check</h2>
           <p>Make checks payable to <strong>Grace Bible Ministries</strong>. There’s an offering box at the church entrance on Sundays, or mail to:</p>
@@ -30,11 +71,78 @@ const { Content } = await render(giving);
   </section>
 </BaseLayout>
 
+<script>
+  const form = document.querySelector<HTMLFormElement>('.give-form');
+  const amount = form?.querySelector<HTMLInputElement>('input[name="amount"]');
+  const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+  const presets = [...document.querySelectorAll<HTMLButtonElement>('.preset')];
+
+  // Quick amount buttons fill in the amount field.
+  presets.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      if (!amount) return;
+      amount.value = btn.dataset.amount ?? '';
+      presets.forEach((b) => b.classList.toggle('is-on', b === btn));
+    }),
+  );
+  amount?.addEventListener('input', () => presets.forEach((b) => b.classList.toggle('is-on', b.dataset.amount === amount.value)));
+
+  // Show the message the giving function sends back if something went wrong.
+  const error = new URLSearchParams(location.search).get('error');
+  const box = document.querySelector<HTMLElement>('.give-error');
+  if (error && box) {
+    box.textContent = error;
+    box.hidden = false;
+  }
+
+  // Prevent double submits while Stripe loads.
+  form?.addEventListener('submit', () => {
+    if (submit) {
+      submit.disabled = true;
+      submit.textContent = 'Opening secure payment…';
+    }
+  });
+  // If the donor comes back with the browser's Back button, re-enable the form.
+  addEventListener('pageshow', () => {
+    if (submit) {
+      submit.disabled = false;
+      submit.textContent = 'Continue to secure payment';
+    }
+  });
+</script>
+
 <style>
-  .two { display: grid; grid-template-columns: 1fr 380px; gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+  .two { display: grid; grid-template-columns: 1fr 400px; gap: clamp(2rem, 6vw, 5rem); align-items: start; }
   @media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
   .ways { display: grid; gap: 1.25rem; }
   .way h2 { font-size: var(--step-1); }
   .way p { color: var(--ink-soft); }
   .addr { font-weight: 600; color: var(--ink); }
+  .i { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--teal-100); color: var(--teal-700); margin-bottom: 0.9rem; }
+
+  .give-form { gap: 1rem; }
+  .freq { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 0; padding: 4px; margin: 0; background: var(--cream-100); border-radius: 999px; }
+  .freq label { display: block; cursor: pointer; }
+  .freq label { position: relative; }
+  .freq input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; pointer-events: none; }
+  .freq span { display: block; text-align: center; padding: 0.6rem 0.5rem; border-radius: 999px; font-weight: 700; color: var(--ink-soft); }
+  .freq input:checked + span { background: var(--white); color: var(--teal-700); box-shadow: 0 1px 3px rgb(30 38 41 / 0.15); }
+  .freq input:focus-visible + span { outline: 3px solid var(--olive-500); }
+
+  .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+  .preset {
+    min-height: 44px; border-radius: 10px; cursor: pointer;
+    border: 1.5px solid var(--slate-300); background: var(--white);
+    font: 700 1rem var(--font-sans); color: var(--ink);
+  }
+  .preset:hover { border-color: var(--teal-600); }
+  .preset.is-on { border-color: var(--teal-600); background: var(--teal-100); color: var(--teal-800); }
+
+  .money { position: relative; display: block; }
+  .dollar { position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); color: var(--ink-muted); font-weight: 700; }
+  .money input { padding-left: 1.9rem; font-size: 1.2rem; font-weight: 700; }
+
+  .fine { font-size: 0.85rem; color: var(--ink-muted) !important; margin: 0; }
+  .give-error { background: #fdecea; border: 1.5px solid #e0a39b; color: #8a2c20 !important; border-radius: var(--radius-sm); padding: 0.75rem 1rem; }
+  .manage { margin: 1.25rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.95rem; }
 </style>

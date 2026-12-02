@@ -37,7 +37,10 @@ export const site = {
   ],
 
   links: {
-    giving: 'https://grace-bible-ministries-479831.churchcenter.com/giving',
+    // Online giving runs through Stripe (form on the Give page → netlify/functions/give.mts).
+    // Donors use this Stripe customer portal link to change or cancel a monthly gift.
+    // In Stripe: Settings → Billing → Customer portal → activate the "login link" and paste it here.
+    manageGiving: 'TODO: Stripe customer portal login link (so monthly donors can change or cancel)',
     spotify: 'https://open.spotify.com/show/38eQvvRbjo22amCd167RkF',
     spotifyShowId: '38eQvvRbjo22amCd167RkF',
     applePodcasts: 'https://podcasts.apple.com/us/podcast/grace-bible-church/id6820712707',

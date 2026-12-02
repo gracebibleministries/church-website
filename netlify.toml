@@ -5,6 +5,10 @@
 [build.environment]
   NODE_VERSION = "24"
 
+# Server-side code (online giving through Stripe). See netlify/functions/give.mts.
+[functions]
+  directory = "netlify/functions"
+
 # Old WordPress URLs -> new pages, so existing links and search results keep working.
 [[redirects]]
   from = "/about-us/"

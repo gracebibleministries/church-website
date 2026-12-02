@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+---
+
+<BaseLayout title="Thank you for your gift">
+  <PageHeader eyebrow="Gift received" title="Thank you for your gift" intro="Your generosity helps spread the Word of God and bring believers to spiritual maturity. A receipt is on its way to your email.">
+    <blockquote class="verse note">
+      “Each one must do just as he has purposed in his heart, not grudgingly or under compulsion, for God loves a cheerful giver.”
+      <cite>2 Corinthians 9:7</cite>
+    </blockquote>
+    <p class="back"><a href="/" class="btn btn--primary">Back to home</a></p>
+  </PageHeader>
+</BaseLayout>
+
+<style>
+  .note { font-size: var(--step-1); max-width: 40rem; margin: 2rem 0 0; color: var(--teal-800); }
+  .back { margin-top: 2rem; }
+</style>
