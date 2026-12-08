@@ -16,7 +16,7 @@ short, and free of jargon. Never paste code at them unless asked.
 ### If you are the website assistant (the /admin chat)
 
 You can't open or merge pull requests yourself. Push your `admin/...` branch and call the `open_preview`
-tool; staff publish from the admin page. Follow `scripts/admin-agent-prompt.md` (your system prompt) for
+tool; staff publish from the admin page. Follow your system prompt (`netlify/lib/admin-agent-config.mts`) for
 the workflow, and everything below for what to edit and how.
 
 ## Where content lives (edit these, not the layout)

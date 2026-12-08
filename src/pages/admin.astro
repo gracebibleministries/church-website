@@ -42,12 +42,20 @@ import logo from '../assets/logo.png';
         </div>
         <div class="bar-actions">
           <a href="/" target="_blank" rel="noopener" class="link">View site</a>
+          <button type="button" class="link" id="update-assistant" hidden>Update assistant</button>
           <button type="button" class="btn btn--outline small" id="new-chat">New chat</button>
           <button type="button" class="link" id="logout">Sign out</button>
         </div>
       </header>
 
       <section class="thread" id="thread" aria-live="polite">
+        <div class="card setup" id="setup" hidden>
+          <h1>Finish setting up the assistant</h1>
+          <p class="muted">A few settings are still needed before staff can make changes here.</p>
+          <ul class="checklist" id="setup-list"></ul>
+          <div id="setup-action"></div>
+          <p class="form-error" id="setup-error" role="alert" hidden></p>
+        </div>
         <div class="welcome" id="welcome">
           <h1>What would you like to change?</h1>
           <p>Ask in plain English. Claude makes the change, checks it, and gives you a preview. Nothing goes live until you press <strong>Publish</strong>.</p>
@@ -130,13 +138,76 @@ import logo from '../assets/logo.png';
         $('#login').hidden = false;
         $<HTMLInputElement>('#login input').focus();
       }
-      function showApp() {
+      async function showApp() {
         $('#login').hidden = true;
         $('#app').hidden = false;
+        const ready = await checkSetup();
+        if (!ready) return;
         sessionId = store.get();
         if (sessionId) refresh(); else paint(null);
         $<HTMLTextAreaElement>('#input').focus();
       }
+
+      // ---------- one-time setup ----------
+      const SETTINGS: Record<string, string> = {
+        ANTHROPIC_API_KEY: 'Claude API key (<code>ANTHROPIC_API_KEY</code>) in Netlify',
+        GITHUB_TOKEN: 'GitHub token (<code>GITHUB_TOKEN</code>) in Netlify',
+        ADMIN_AGENT_ID: 'Assistant ID (<code>ADMIN_AGENT_ID</code>), from the button below',
+        ADMIN_ENVIRONMENT_ID: 'Workspace ID (<code>ADMIN_ENVIRONMENT_ID</code>), from the button below',
+      };
+      async function checkSetup(): Promise<boolean> {
+        const s = await api<{ ready: boolean; missing: string[] }>('setup-status').catch(() => ({ ready: true, missing: [] as string[] }));
+        $('#setup').hidden = s.ready;
+        $('#welcome').hidden = !s.ready;
+        $('#composer').hidden = !s.ready;
+        $('#new-chat').hidden = !s.ready;
+        $('#update-assistant').hidden = !s.ready;
+        if (s.ready) return true;
+        $('#setup-list').innerHTML = Object.entries(SETTINGS).map(([k, label]) =>
+          `<li class="${s.missing.includes(k) ? 'todo-item' : 'done-item'}">${s.missing.includes(k) ? '○' : '✓'} ${label}</li>`).join('');
+        const needsKeys = s.missing.includes('ANTHROPIC_API_KEY');
+        const needsIds = s.missing.includes('ADMIN_AGENT_ID') || s.missing.includes('ADMIN_ENVIRONMENT_ID');
+        $('#setup-action').innerHTML = needsKeys
+          ? `<p>Add the Claude API key in Netlify (Project configuration → Environment variables), run <strong>Deploys → Trigger deploy</strong>, then reload this page.</p>`
+          : needsIds
+            ? `<p>Press the button to create the assistant in the church’s Claude account. It’s free to create; chats are billed when used.</p>
+               <button type="button" class="btn btn--primary" id="run-setup">Set up assistant</button>`
+            : `<p>Add the missing settings in Netlify, run <strong>Deploys → Trigger deploy</strong>, then reload this page.</p>`;
+        return false;
+      }
+      function showIds(ids: { agentId: string; environmentId: string }, intro: string) {
+        $('#setup').hidden = false;
+        $('#setup-action').innerHTML = `
+          <p>${intro}</p>
+          <div class="ids">
+            <div><span>ADMIN_AGENT_ID</span><code>${ids.agentId}</code><button type="button" class="btn btn--outline small" data-copy="${ids.agentId}">Copy</button></div>
+            <div><span>ADMIN_ENVIRONMENT_ID</span><code>${ids.environmentId}</code><button type="button" class="btn btn--outline small" data-copy="${ids.environmentId}">Copy</button></div>
+          </div>
+          <ol class="steps">
+            <li>In Netlify, open <strong>Project configuration → Environment variables</strong> and add both, with exactly these names and values.</li>
+            <li>Run <strong>Deploys → Trigger deploy → Deploy site</strong> and wait about a minute.</li>
+            <li>Reload this page. The chat will be ready.</li>
+          </ol>`;
+      }
+      async function runSetup(btn: HTMLButtonElement, intro: string) {
+        const err = $('#setup-error');
+        err.hidden = true;
+        btn.disabled = true;
+        btn.textContent = 'Setting up…';
+        try {
+          showIds(await api<{ agentId: string; environmentId: string }>('setup', {}), intro);
+        } catch (x) {
+          err.textContent = (x as Error).message; err.hidden = false;
+          btn.disabled = false; btn.textContent = 'Try again';
+        }
+      }
+      $('#update-assistant').addEventListener('click', async () => {
+        if (!confirm('Update the assistant with the instructions and settings in the website’s code? New chats will use the update.')) return;
+        try {
+          await api('setup', {});
+          alert('The assistant is updated. New chats will use the new version.');
+        } catch (x) { alert((x as Error).message); }
+      });
 
       $<HTMLFormElement>('#login form').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -219,6 +290,8 @@ import logo from '../assets/logo.png';
         const t = e.target as HTMLElement;
         const allow = t.dataset.allow, deny = t.dataset.deny, pub = t.dataset.publish, dis = t.dataset.discard;
         try {
+          if (t.id === 'run-setup') { await runSetup(t as HTMLButtonElement, 'Done! The assistant was created. Two last steps:'); return; }
+          if (t.dataset.copy) { await navigator.clipboard.writeText(t.dataset.copy).catch(() => {}); t.textContent = 'Copied'; return; }
           if (t.classList.contains('example')) { $<HTMLTextAreaElement>('#input').value = t.textContent ?? ''; $<HTMLTextAreaElement>('#input').focus(); }
           if ((allow || deny) && sessionId) { t.closest('.approval')?.remove(); await api('confirm', { sessionId, toolUseId: allow || deny, allow: !!allow }); poll(); }
           if (pub && confirm('Publish this change to the live website?')) {
@@ -334,6 +407,17 @@ import logo from '../assets/logo.png';
       .bar-actions { display: flex; align-items: center; gap: 1rem; font-size: 0.95rem; }
 
       .thread { overflow-y: auto; min-height: 0; padding: 1.5rem 1rem; }
+      .setup h1 { font-size: var(--step-2); margin-bottom: 0.3rem; }
+      .checklist { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.4rem; }
+      .checklist .done-item { color: var(--olive-600); }
+      .checklist .todo-item { color: var(--ink); font-weight: 700; }
+      .checklist code, .ids code { font-size: 0.85em; background: var(--cream-100); padding: 0.1rem 0.35rem; border-radius: 4px; }
+      .ids { display: grid; gap: 0.6rem; margin: 1rem 0; }
+      .ids > div { display: grid; grid-template-columns: auto 1fr auto; gap: 0.75rem; align-items: center; padding: 0.6rem 0.8rem; background: var(--cream-50); border: 1px solid var(--line); border-radius: 10px; }
+      .ids span { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; color: var(--ink-muted); }
+      .ids code { overflow-wrap: anywhere; }
+      .steps { padding-left: 1.2rem; margin: 0; display: grid; gap: 0.4rem; }
+      @media (max-width: 560px) { .ids > div { grid-template-columns: 1fr auto; } .ids span { grid-column: 1 / -1; } }
       .welcome h1 { font-size: var(--step-2); }
       .welcome p { color: var(--ink-soft); max-width: 60ch; }
       .examples { display: grid; gap: 0.6rem; margin-top: 1.25rem; }

@@ -9,8 +9,8 @@
  *
  * Netlify environment variables (see ADMIN.md for the full setup):
  *   ANTHROPIC_API_KEY      Claude API key
- *   ADMIN_AGENT_ID         from `node scripts/admin-setup.mjs`
- *   ADMIN_ENVIRONMENT_ID   from `node scripts/admin-setup.mjs`
+ *   ADMIN_AGENT_ID         from the "Set up assistant" button (or scripts/admin-setup.mjs)
+ *   ADMIN_ENVIRONMENT_ID   from the "Set up assistant" button (or scripts/admin-setup.mjs)
  *   GITHUB_TOKEN           see netlify/lib/admin-github.mts
  *   ADMIN_PASSWORD         staff sign-in password, see netlify/lib/admin-auth.mts
  *   ADMIN_CHAT_BUDGET_USD  optional spending cap per chat (default 5)
@@ -18,6 +18,7 @@
 import Anthropic, { toFile } from '@anthropic-ai/sdk';
 import { isSignedIn, loginCookie, logoutCookie, passwordMatches, sameSiteJson } from '../lib/admin-auth.mts';
 import { discard, openPreview, previewState, publish } from '../lib/admin-github.mts';
+import { setUpAssistant } from '../lib/admin-agent-config.mts';
 
 export const config = { path: '/api/admin/*' };
 
@@ -171,6 +172,20 @@ export default async (req: Request) => {
     if (route === 'me') return json({ signedIn: isSignedIn(req) });
 
     if (!isSignedIn(req)) return json({ error: 'Please sign in again.' }, 401);
+
+    // ---- Setup: what's missing, and the one-time "Set up assistant" button ----
+    if (route === 'setup-status' && req.method === 'GET') {
+      const missing = ['ANTHROPIC_API_KEY', 'GITHUB_TOKEN', 'ADMIN_AGENT_ID', 'ADMIN_ENVIRONMENT_ID'].filter((k) => !process.env[k]);
+      return json({ ready: missing.length === 0, missing });
+    }
+    if (route === 'setup' && req.method === 'POST') {
+      const ids = await setUpAssistant(client(), {
+        agentId: process.env.ADMIN_AGENT_ID,
+        environmentId: process.env.ADMIN_ENVIRONMENT_ID,
+      });
+      return json(ids);
+    }
+
     const c = client();
 
     // ---- Start a new chat ----
