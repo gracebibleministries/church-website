@@ -72,8 +72,7 @@ Netlify → **Project configuration → Environment variables** (mark the secret
 | `ADMIN_AGENT_ID` | from step 3 |
 | `ADMIN_ENVIRONMENT_ID` | from step 3 |
 | `GITHUB_TOKEN` | from step 2 (secret) |
-| `ADMIN_PASSWORD` | the password staff will use, at least 12 characters, ideally a passphrase (secret) |
-| `ADMIN_SESSION_SECRET` | a long random string, at least 32 characters (secret). Changing it signs everyone out. |
+| `ADMIN_PASSWORD` | the password staff will use, at least 12 characters, ideally a passphrase (secret). Changing it signs everyone out. |
 | `ADMIN_CHAT_BUDGET_USD` | optional, spending cap per chat in dollars (default 5) |
 
 Then **Deploys → Trigger deploy** so the function picks them up.

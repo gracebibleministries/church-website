@@ -12,7 +12,7 @@
  *   ADMIN_AGENT_ID         from `node scripts/admin-setup.mjs`
  *   ADMIN_ENVIRONMENT_ID   from `node scripts/admin-setup.mjs`
  *   GITHUB_TOKEN           see netlify/lib/admin-github.mts
- *   ADMIN_PASSWORD, ADMIN_SESSION_SECRET   see netlify/lib/admin-auth.mts
+ *   ADMIN_PASSWORD         staff sign-in password, see netlify/lib/admin-auth.mts
  *   ADMIN_CHAT_BUDGET_USD  optional spending cap per chat (default 5)
  */
 import Anthropic, { toFile } from '@anthropic-ai/sdk';

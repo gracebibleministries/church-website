@@ -1,23 +1,27 @@
 /**
  * Password login for the /admin website assistant.
  *
- * Netlify environment variables:
- *   ADMIN_PASSWORD        the password staff type to sign in (use a long passphrase)
- *   ADMIN_SESSION_SECRET  a long random string used to sign the login cookie
- *                         (changing it signs everyone out)
+ * One Netlify environment variable:
+ *   ADMIN_PASSWORD   the password staff type to sign in (at least 12 characters;
+ *                    a passphrase is best). Changing it signs everyone out.
  *
  * After a correct password, the browser gets an HttpOnly cookie holding an
- * expiry time and an HMAC signature. No database is needed.
+ * expiry time and an HMAC signature keyed from the password. No database is needed.
  */
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 const COOKIE = 'gbm_admin';
 const LIFETIME_SECONDS = 12 * 60 * 60; // 12 hours
 
+function password(): string {
+  const p = process.env.ADMIN_PASSWORD ?? '';
+  if (p.length < 12) throw new Error('ADMIN_PASSWORD must be set in Netlify (at least 12 characters).');
+  return p;
+}
+
+/** Cookie-signing key derived from the password, so changing the password signs everyone out. */
 function secret(): string {
-  const s = process.env.ADMIN_SESSION_SECRET ?? '';
-  if (s.length < 32) throw new Error('ADMIN_SESSION_SECRET must be set to at least 32 characters.');
-  return s;
+  return createHmac('sha256', 'gbm-admin-session').update(password()).digest('hex');
 }
 
 function sign(value: string): string {
@@ -32,8 +36,7 @@ function safeEqual(a: string, b: string): boolean {
 
 /** Compare a typed password with ADMIN_PASSWORD without leaking timing. */
 export function passwordMatches(typed: string): boolean {
-  const real = process.env.ADMIN_PASSWORD ?? '';
-  if (real.length < 12) throw new Error('ADMIN_PASSWORD must be set to at least 12 characters.');
+  const real = password();
   // Hash both so the comparison is constant-length.
   const h = (s: string) => createHmac('sha256', 'pw').update(s).digest('hex');
   return safeEqual(h(typed), h(real));
