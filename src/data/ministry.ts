@@ -5,8 +5,8 @@ import type { IconName } from '../components/Icon.astro';
  */
 
 export const heroVerse = {
-  text: 'I will lift up my eyes to the mountains; from where shall my help come? My help comes from the Lord, who made heaven and earth.',
-  reference: 'Psalm 121:1–2',
+  text: 'But they who wait for the Lord shall renew their strength; they shall mount up with wings like eagles; they shall run and not be weary; they shall walk and not faint.',
+  reference: 'Isaiah 40:31',
 };
 
 export const welcomeVerse = {
