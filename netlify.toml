@@ -91,4 +91,6 @@
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
-    X-Frame-Options = "SAMEORIGIN"
+    # Only the church's own site may show these pages in a frame (the /admin editor shows
+    # deploy previews side by side). Replaces X-Frame-Options, which can't allow other origins.
+    Content-Security-Policy = "frame-ancestors 'self' https://gracebibleministries.org https://www.gracebibleministries.org https://church-website-3nf4.netlify.app"

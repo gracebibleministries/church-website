@@ -1,7 +1,8 @@
 ---
 /**
- * Website assistant — a password-protected chat where church staff ask Claude to
- * change the site. Backend: netlify/functions/admin.mts. Setup: ADMIN.md.
+ * Website assistant — a password-protected editor where church staff ask Claude to
+ * change the site. Chat on the left, live preview on the right, Publish / Discard on top.
+ * Backend: netlify/functions/admin.mts. Setup: ADMIN.md.
  */
 import '@fontsource-variable/playfair-display';
 import '@fontsource/pt-sans/400.css';
@@ -17,7 +18,7 @@ import logo from '../assets/logo.png';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Website assistant | Grace Bible Ministries</title>
+    <title>Edit the website | Grace Bible Ministries</title>
     <link rel="icon" href="/favicon.png" type="image/png" />
   </head>
   <body class="admin">
@@ -25,7 +26,7 @@ import logo from '../assets/logo.png';
     <main id="login" class="login" hidden>
       <form class="card form login-card">
         <Image src={logo} alt="Grace Bible Ministries" width={160} class="login-logo" />
-        <h1>Website assistant</h1>
+        <h1>Edit the website</h1>
         <p class="muted">Sign in to make changes to the church website.</p>
         <label>Password <input type="password" name="password" autocomplete="current-password" required /></label>
         <p class="form-error" role="alert" hidden></p>
@@ -33,59 +34,87 @@ import logo from '../assets/logo.png';
       </form>
     </main>
 
-    <!-- Chat -->
+    <!-- Editor -->
     <div id="app" class="app" hidden>
-      <header class="bar">
-        <div class="brand">
-          <Image src={logo} alt="" width={110} />
-          <span>Website assistant</span>
-        </div>
-        <div class="bar-actions">
-          <a href="/" target="_blank" rel="noopener" class="link">View site</a>
-          <button type="button" class="link" id="update-assistant" hidden>Update assistant</button>
-          <button type="button" class="btn btn--outline small" id="new-chat">New chat</button>
-          <button type="button" class="link" id="logout">Sign out</button>
-        </div>
+      <header class="topbar">
+        <span class="title">Edit the website</span>
+        <nav class="top-actions">
+          <div class="tabs" role="tablist" aria-label="Show">
+            <button type="button" role="tab" id="tab-chat" aria-selected="true">Chat</button>
+            <button type="button" role="tab" id="tab-preview" aria-selected="false">Preview</button>
+          </div>
+          <a href="/" target="_blank" rel="noopener" class="top-link">View live site ↗</a>
+          <button type="button" class="top-link" id="update-assistant" hidden>Update assistant</button>
+          <button type="button" class="top-link" id="new-chat">New conversation</button>
+          <button type="button" class="top-link" id="logout">Sign out</button>
+        </nav>
       </header>
 
-      <section class="thread" id="thread" aria-live="polite">
-        <div class="card setup" id="setup" hidden>
-          <h1>Finish setting up the assistant</h1>
-          <p class="muted">A few settings are still needed before staff can make changes here.</p>
-          <ul class="checklist" id="setup-list"></ul>
-          <div id="setup-action"></div>
-          <p class="form-error" id="setup-error" role="alert" hidden></p>
-        </div>
-        <div class="welcome" id="welcome">
-          <h1>What would you like to change?</h1>
-          <p>Ask in plain English. Claude makes the change, checks it, and gives you a preview. Nothing goes live until you press <strong>Publish</strong>.</p>
-          <div class="examples">
-            <button type="button" class="example">Add an announcement: Church picnic June 14 after service at the park. Remove it after June 15.</button>
-            <button type="button" class="example">Change the Sunday service time to 10:00am.</button>
-            <button type="button" class="example">Our new study is Romans. Make it the current study and move Nehemiah to past studies.</button>
-            <button type="button" class="example">Add these photos to the home page.</button>
-          </div>
-        </div>
-        <ol class="messages" id="messages"></ol>
-        <div id="approvals"></div>
-        <div id="previews"></div>
-        <p class="activity" id="activity" hidden><span class="dot"></span><span class="text"></span></p>
-        <p class="form-error" id="chat-error" role="alert" hidden></p>
-      </section>
+      <div class="workspace" data-view="chat">
+        <!-- Left: conversation -->
+        <aside class="sidebar">
+          <section class="thread" id="thread" aria-live="polite">
+            <div class="setup" id="setup" hidden>
+              <h2>Finish setting up the assistant</h2>
+              <p class="muted">A few settings are still needed before staff can make changes here.</p>
+              <ul class="checklist" id="setup-list"></ul>
+              <div id="setup-action"></div>
+              <p class="form-error" id="setup-error" role="alert" hidden></p>
+            </div>
+            <div class="welcome" id="welcome">
+              <h2>What would you like to change?</h2>
+              <p>Ask in plain English. Claude makes the change and shows it in the preview. Nothing goes live until you press <strong>Publish</strong>.</p>
+              <div class="examples">
+                <button type="button" class="example">Add an announcement: Church picnic June 14 after service at the park. Remove it after June 15.</button>
+                <button type="button" class="example">Change the Sunday service time to 10:00am.</button>
+                <button type="button" class="example">Our new study is Romans. Make it the current study and move Nehemiah to past studies.</button>
+                <button type="button" class="example">Add these photos to the home page.</button>
+              </div>
+            </div>
+            <ol class="messages" id="messages"></ol>
+            <div id="approvals"></div>
+            <p class="activity" id="activity" hidden><span class="dot"></span><span class="text"></span></p>
+            <p class="form-error" id="chat-error" role="alert" hidden></p>
+          </section>
 
-      <form class="composer" id="composer">
-        <div class="attachments" id="attachments"></div>
-        <div class="row">
-          <label class="attach" title="Attach photos">
-            <input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden id="files" />
-            <span aria-hidden="true">＋</span><span class="visually-hidden">Attach photos</span>
-          </label>
-          <textarea id="input" rows="2" placeholder="Describe the change you’d like…" required></textarea>
-          <button class="btn btn--primary" type="submit" id="send">Send</button>
-          <button class="btn btn--outline" type="button" id="stop" hidden>Stop</button>
-        </div>
-        <p class="fine" id="cost"></p>
-      </form>
+          <form class="composer" id="composer">
+            <div class="attachments" id="attachments"></div>
+            <textarea id="input" rows="3" placeholder="Describe the change, e.g. “Change the youth group to 6:30pm”" required></textarea>
+            <div class="composer-row">
+              <label class="attach">
+                <input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden id="files" />
+                ＋ Photo
+              </label>
+              <span class="hint">Enter to send · Shift+Enter for a new line</span>
+              <button class="btn btn--primary small" type="submit" id="send">Send</button>
+              <button class="btn btn--outline small" type="button" id="stop" hidden>Stop</button>
+            </div>
+            <p class="fine" id="cost"></p>
+          </form>
+        </aside>
+
+        <!-- Right: preview -->
+        <section class="stage" aria-label="Preview">
+          <div class="status">
+            <div class="status-text">
+              <strong id="status-title">No unpublished changes</strong>
+              <span id="status-sub">The preview shows the live website.</span>
+            </div>
+            <div class="status-actions">
+              <div class="device" role="group" aria-label="Preview size">
+                <button type="button" id="dev-desktop" aria-pressed="true">Desktop</button>
+                <button type="button" id="dev-phone" aria-pressed="false">Phone</button>
+              </div>
+              <a class="btn btn--outline small" id="open-preview" target="_blank" rel="noopener" hidden>Open ↗</a>
+              <button type="button" class="btn btn--outline small" id="discard" disabled>Discard</button>
+              <button type="button" class="btn btn--primary small" id="publish" disabled>Publish</button>
+            </div>
+          </div>
+          <div class="frame-wrap" id="frame-wrap">
+            <iframe id="frame" title="Website preview" src="/"></iframe>
+          </div>
+        </section>
+      </div>
     </div>
 
     <script>
@@ -105,7 +134,10 @@ import logo from '../assets/logo.png';
       let sessionId: string | null = null;
       let pollTimer: number | undefined;
       let attached: { name: string; type: string; data: string }[] = [];
-      const previewState = new Map<number, Preview>();
+      const previews = new Map<number, Preview>();
+      const watching = new Set<number>();
+      let lastWorking = false;
+      let framedUrl = '/';
 
       const store = {
         get: () => { try { return localStorage.getItem(KEY); } catch { return null; } },
@@ -122,7 +154,7 @@ import logo from '../assets/logo.png';
         return data as T;
       }
 
-      // ---------- tiny, safe markdown: escape first, then bold / links / line breaks ----------
+      // Tiny, safe markdown: escape first, then bold / links / line breaks.
       function render(text: string): string {
         const esc = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         return esc
@@ -130,6 +162,7 @@ import logo from '../assets/logo.png';
           .replace(/(https:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
           .replace(/\n/g, '<br>');
       }
+      const showError = (sel: string, msg: string) => { const e = $(sel); e.textContent = msg; e.hidden = !msg; };
 
       // ---------- screens ----------
       function showLogin() {
@@ -141,12 +174,60 @@ import logo from '../assets/logo.png';
       async function showApp() {
         $('#login').hidden = true;
         $('#app').hidden = false;
-        const ready = await checkSetup();
-        if (!ready) return;
+        if (!(await checkSetup())) return;
         sessionId = store.get();
         if (sessionId) refresh(); else paint(null);
         $<HTMLTextAreaElement>('#input').focus();
       }
+
+      $<HTMLFormElement>('#login form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        showError('#login .form-error', '');
+        try {
+          await api('login', { password: $<HTMLInputElement>('#login input').value });
+          $<HTMLInputElement>('#login input').value = '';
+          showApp();
+        } catch (x) { showError('#login .form-error', (x as Error).message); }
+      });
+      $('#logout').addEventListener('click', async () => { await api('logout', {}).catch(() => {}); showLogin(); });
+      $('#new-chat').addEventListener('click', () => {
+        const draft = currentDraft();
+        if (!confirm(draft
+          ? 'Start a new conversation? Your unpublished change stays open and can still be published from GitHub, but it won’t show here.'
+          : 'Start a new conversation?')) return;
+        sessionId = null; store.set(null); previews.clear(); paint(null); paintStatus();
+      });
+
+      // Phone: switch between the chat and the preview.
+      function setView(v: 'chat' | 'preview') {
+        $('.workspace').dataset.view = v;
+        $('#tab-chat').setAttribute('aria-selected', String(v === 'chat'));
+        $('#tab-preview').setAttribute('aria-selected', String(v === 'preview'));
+      }
+      $('#tab-chat').addEventListener('click', () => setView('chat'));
+      $('#tab-preview').addEventListener('click', () => setView('preview'));
+
+      // Desktop / phone preview size.
+      // Desktop mode shows the site at a real desktop width (1280px), scaled down to fit.
+      const DESKTOP_WIDTH = 1280;
+      function fitFrame() {
+        const wrap = $('#frame-wrap');
+        const frame = $<HTMLIFrameElement>('#frame');
+        if (wrap.classList.contains('is-phone')) { frame.style.cssText = ''; return; }
+        const scale = Math.min(1, wrap.clientWidth / DESKTOP_WIDTH);
+        frame.style.width = `${scale < 1 ? DESKTOP_WIDTH : wrap.clientWidth}px`;
+        frame.style.height = `${wrap.clientHeight / scale}px`;
+        frame.style.transform = scale < 1 ? `scale(${scale})` : '';
+      }
+      new ResizeObserver(fitFrame).observe($('#frame-wrap'));
+      function setDevice(d: 'desktop' | 'phone') {
+        $('#frame-wrap').classList.toggle('is-phone', d === 'phone');
+        $('#dev-desktop').setAttribute('aria-pressed', String(d === 'desktop'));
+        $('#dev-phone').setAttribute('aria-pressed', String(d === 'phone'));
+        fitFrame();
+      }
+      $('#dev-desktop').addEventListener('click', () => setDevice('desktop'));
+      $('#dev-phone').addEventListener('click', () => setDevice('phone'));
 
       // ---------- one-time setup ----------
       const SETTINGS: Record<string, string> = {
@@ -156,7 +237,18 @@ import logo from '../assets/logo.png';
         ADMIN_ENVIRONMENT_ID: 'Workspace ID (<code>ADMIN_ENVIRONMENT_ID</code>), from the button below',
       };
       async function checkSetup(): Promise<boolean> {
-        const s = await api<{ ready: boolean; missing: string[] }>('setup-status').catch(() => ({ ready: true, missing: [] as string[] }));
+        let s: { ready: boolean; missing: string[] };
+        try {
+          s = await api('setup-status');
+        } catch (x) {
+          $('#setup').hidden = false;
+          $('#welcome').hidden = true;
+          $('#composer').hidden = true;
+          $('#setup-list').innerHTML = '';
+          $('#setup-action').innerHTML = '';
+          showError('#setup-error', `Couldn’t check the setup: ${(x as Error).message}`);
+          return false;
+        }
         $('#setup').hidden = s.ready;
         $('#welcome').hidden = !s.ready;
         $('#composer').hidden = !s.ready;
@@ -168,17 +260,16 @@ import logo from '../assets/logo.png';
         const needsKeys = s.missing.includes('ANTHROPIC_API_KEY');
         const needsIds = s.missing.includes('ADMIN_AGENT_ID') || s.missing.includes('ADMIN_ENVIRONMENT_ID');
         $('#setup-action').innerHTML = needsKeys
-          ? `<p>Add the Claude API key in Netlify (Project configuration → Environment variables), run <strong>Deploys → Trigger deploy</strong>, then reload this page.</p>`
+          ? `<p>The website can’t see the Claude API key yet. In Netlify (Project configuration → Environment variables) check it’s named exactly <code>ANTHROPIC_API_KEY</code> and its scopes include <strong>Functions</strong>, run <strong>Deploys → Trigger deploy</strong>, then reload this page.</p>`
           : needsIds
-            ? `<p>Press the button to create the assistant in the church’s Claude account. It’s free to create; chats are billed when used.</p>
+            ? `<p>Press the button to create the assistant in the church’s Claude account. It’s free to create; conversations are billed when used.</p>
                <button type="button" class="btn btn--primary" id="run-setup">Set up assistant</button>`
             : `<p>Add the missing settings in Netlify, run <strong>Deploys → Trigger deploy</strong>, then reload this page.</p>`;
         return false;
       }
-      function showIds(ids: { agentId: string; environmentId: string }, intro: string) {
-        $('#setup').hidden = false;
+      function showIds(ids: { agentId: string; environmentId: string }) {
         $('#setup-action').innerHTML = `
-          <p>${intro}</p>
+          <p>Done! The assistant was created. Two last steps:</p>
           <div class="ids">
             <div><span>ADMIN_AGENT_ID</span><code>${ids.agentId}</code><button type="button" class="btn btn--outline small" data-copy="${ids.agentId}">Copy</button></div>
             <div><span>ADMIN_ENVIRONMENT_ID</span><code>${ids.environmentId}</code><button type="button" class="btn btn--outline small" data-copy="${ids.environmentId}">Copy</button></div>
@@ -186,136 +277,149 @@ import logo from '../assets/logo.png';
           <ol class="steps">
             <li>In Netlify, open <strong>Project configuration → Environment variables</strong> and add both, with exactly these names and values.</li>
             <li>Run <strong>Deploys → Trigger deploy → Deploy site</strong> and wait about a minute.</li>
-            <li>Reload this page. The chat will be ready.</li>
+            <li>Reload this page.</li>
           </ol>`;
       }
-      async function runSetup(btn: HTMLButtonElement, intro: string) {
-        const err = $('#setup-error');
-        err.hidden = true;
-        btn.disabled = true;
-        btn.textContent = 'Setting up…';
-        try {
-          showIds(await api<{ agentId: string; environmentId: string }>('setup', {}), intro);
-        } catch (x) {
-          err.textContent = (x as Error).message; err.hidden = false;
-          btn.disabled = false; btn.textContent = 'Try again';
-        }
-      }
       $('#update-assistant').addEventListener('click', async () => {
-        if (!confirm('Update the assistant with the instructions and settings in the website’s code? New chats will use the update.')) return;
-        try {
-          await api('setup', {});
-          alert('The assistant is updated. New chats will use the new version.');
-        } catch (x) { alert((x as Error).message); }
+        if (!confirm('Update the assistant with the instructions and settings in the website’s code? New conversations will use the update.')) return;
+        try { await api('setup', {}); alert('The assistant is updated. New conversations will use the new version.'); }
+        catch (x) { alert((x as Error).message); }
       });
 
-      $<HTMLFormElement>('#login form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const err = $('#login .form-error');
-        err.hidden = true;
-        try {
-          await api('login', { password: $<HTMLInputElement>('#login input').value });
-          $<HTMLInputElement>('#login input').value = '';
-          showApp();
-        } catch (x) { err.textContent = (x as Error).message; err.hidden = false; }
-      });
-      $('#logout').addEventListener('click', async () => { await api('logout', {}).catch(() => {}); showLogin(); });
-      $('#new-chat').addEventListener('click', () => {
-        if (!confirm('Start a new chat? Previews you haven’t published stay open on GitHub and can still be published later.')) return;
-        sessionId = null; store.set(null); previewState.clear(); paint(null);
-      });
-
-      // ---------- painting ----------
+      // ---------- conversation ----------
       function paint(v: View | null) {
-        $('#welcome').hidden = !!v?.messages.length;
+        const hasMessages = !!v?.messages.length;
+        if ($('#setup').hidden) $('#welcome').hidden = hasMessages;
         $('#messages').innerHTML = (v?.messages ?? []).map((m) => `
           <li class="msg msg--${m.role}">
             <div class="bubble">${render(m.text)}${m.images ? `<span class="pics">📷 ${m.images} photo${m.images > 1 ? 's' : ''} attached</span>` : ''}</div>
           </li>`).join('');
-
         $('#approvals').innerHTML = (v?.approvals ?? []).map((a) => `
-          <div class="card approval">
+          <div class="approval">
             <p><strong>Claude wants to do something that needs your OK:</strong></p>
-            <p class="muted small-text">${render(a.description)}</p>
+            <p class="small-text">${render(a.description)}</p>
             <div class="btn-row"><button class="btn btn--primary small" data-allow="${a.id}">Allow</button>
             <button class="btn btn--outline small" data-deny="${a.id}">Don’t allow</button></div>
           </div>`).join('');
-
-        for (const n of v?.previews ?? []) if (!previewState.has(n)) { previewState.set(n, { number: n, title: '', state: 'pending', preview: null, url: '' }); watchPreview(n); }
-        paintPreviews();
-
-        const act = $('#activity');
-        act.hidden = !v?.working;
-        act.querySelector('.text')!.textContent = v?.activity || 'Working…';
-        const err = $('#chat-error');
-        err.textContent = v?.error ?? '';
-        err.hidden = !v?.error;
+        for (const n of v?.previews ?? []) if (!previews.has(n)) previews.set(n, { number: n, title: '', state: 'pending', preview: null, url: '' });
+        $('#activity').hidden = !v?.working;
+        $('#activity .text').textContent = v?.activity || 'Working…';
+        showError('#chat-error', v?.error ?? '');
         $('#send').hidden = !!v?.working;
         $('#stop').hidden = !v?.working;
-        $('#cost').textContent = v?.cost ? `This chat has used about $${v.cost} of Claude time.` : '';
+        $('#cost').textContent = v?.cost ? `This conversation has used about $${v.cost} of Claude time.` : '';
         $('#thread').scrollTop = $('#thread').scrollHeight;
+
+        // When Claude finishes a turn, its latest push needs a fresh preview check.
+        const finished = lastWorking && !v?.working;
+        lastWorking = !!v?.working;
+        const draft = currentDraft();
+        if (draft && (finished || !watching.has(draft.number))) watchPreview(draft.number);
+        paintStatus();
       }
 
-      function paintPreviews() {
-        const labels: Record<string, string> = {
-          pending: 'Building the preview… (about a minute)',
-          success: 'Preview ready. Check it, then publish.',
-          failure: 'The preview didn’t build. Ask Claude to try again.',
-          error: 'The preview didn’t build. Ask Claude to try again.',
-          published: 'Published. It’s live on the website.',
-          discarded: 'Discarded. Nothing changed on the website.',
-        };
-        $('#previews').innerHTML = [...previewState.values()].map((p) => `
-          <div class="card preview preview--${p.state}">
-            <p class="p-title">${render(p.title || `Change #${p.number}`)}</p>
-            <p class="muted">${labels[p.state] ?? labels.pending}</p>
-            <div class="btn-row">
-              ${p.preview && p.state === 'success' ? `<a class="btn btn--outline small" href="${p.preview}" target="_blank" rel="noopener">Open preview</a>` : ''}
-              ${p.state === 'success' ? `<button class="btn btn--primary small" data-publish="${p.number}">Publish</button>` : ''}
-              ${['success', 'pending', 'failure', 'error'].includes(p.state) ? `<button class="link" data-discard="${p.number}">Discard</button>` : ''}
-            </div>
-          </div>`).join('');
+      /** The open (unpublished, undiscarded) change in this conversation, if any. */
+      function currentDraft(): Preview | undefined {
+        return [...previews.values()].reverse().find((p) => !['published', 'discarded'].includes(p.state));
+      }
+
+      function setFrame(url: string) {
+        if (url === framedUrl) return;
+        framedUrl = url;
+        $<HTMLIFrameElement>('#frame').src = url;
+      }
+      function reloadFrame() {
+        const f = $<HTMLIFrameElement>('#frame');
+        f.src = framedUrl.includes('?') ? framedUrl : `${framedUrl}?v=${Date.now()}`;
+      }
+
+      function paintStatus() {
+        const d = currentDraft();
+        const publish = $<HTMLButtonElement>('#publish');
+        const discard = $<HTMLButtonElement>('#discard');
+        const open = $<HTMLAnchorElement>('#open-preview');
+        const bar = $('.status');
+        bar.dataset.state = d?.state ?? 'none';
+        let title = 'No unpublished changes';
+        let sub = 'The preview shows the live website.';
+        if (d) {
+          const name = d.title || 'Your change';
+          if (d.state === 'success') { title = `Unpublished: ${name}`; sub = 'Check the preview. When it looks right, press Publish.'; }
+          else if (d.state === 'pending') { title = `Building the preview: ${name}`; sub = 'This takes about a minute. The live website hasn’t changed.'; }
+          else { title = 'The preview didn’t build'; sub = 'Ask Claude to try again, or press Discard.'; }
+        }
+        $('#status-title').textContent = title;
+        $('#status-sub').textContent = sub;
+        publish.disabled = d?.state !== 'success';
+        discard.disabled = !d;
+        open.hidden = !(d?.state === 'success' && d.preview);
+        if (d?.preview) open.href = d.preview;
+        setFrame(d?.state === 'success' && d.preview ? `${d.preview}/` : '/');
       }
 
       async function watchPreview(n: number) {
+        watching.add(n);
         try {
           const p = await api<Preview>(`preview/${n}`);
-          previewState.set(n, p);
-          paintPreviews();
-          if (p.state === 'pending') setTimeout(() => watchPreview(n), 6000);
-        } catch { setTimeout(() => watchPreview(n), 10000); }
+          const before = previews.get(n)?.state;
+          previews.set(n, p);
+          paintStatus();
+          if (before === 'pending' && p.state === 'success') reloadFrame();
+          if (p.state === 'pending') { setTimeout(() => watchPreview(n), 6000); return; }
+        } catch { setTimeout(() => watchPreview(n), 10000); return; }
+        watching.delete(n);
       }
+
+      $('#publish').addEventListener('click', async () => {
+        const d = currentDraft();
+        if (!d || !confirm('Publish this change to the live website?')) return;
+        const btn = $<HTMLButtonElement>('#publish');
+        btn.disabled = true; btn.textContent = 'Publishing…';
+        try {
+          await api(`preview/${d.number}/publish`, {});
+          previews.set(d.number, { ...d, state: 'published' });
+          paintStatus();
+          $('#status-title').textContent = 'Published';
+          $('#status-sub').textContent = 'The live website will update in about a minute.';
+          setTimeout(reloadFrame, 75000);
+        } catch (x) { alert((x as Error).message); paintStatus(); }
+        finally { btn.textContent = 'Publish'; }
+      });
+      $('#discard').addEventListener('click', async () => {
+        const d = currentDraft();
+        if (!d || !confirm('Discard this change? The live website won’t change.')) return;
+        try {
+          await api(`preview/${d.number}/discard`, {});
+          previews.set(d.number, { ...d, state: 'discarded' });
+          paintStatus();
+          $('#status-sub').textContent = 'Change discarded. The preview shows the live website.';
+        } catch (x) { alert((x as Error).message); }
+      });
 
       document.addEventListener('click', async (e) => {
         const t = e.target as HTMLElement;
-        const allow = t.dataset.allow, deny = t.dataset.deny, pub = t.dataset.publish, dis = t.dataset.discard;
         try {
-          if (t.id === 'run-setup') { await runSetup(t as HTMLButtonElement, 'Done! The assistant was created. Two last steps:'); return; }
+          if (t.id === 'run-setup') {
+            showError('#setup-error', '');
+            (t as HTMLButtonElement).disabled = true; t.textContent = 'Setting up…';
+            try { showIds(await api('setup', {})); }
+            catch (x) { showError('#setup-error', (x as Error).message); (t as HTMLButtonElement).disabled = false; t.textContent = 'Try again'; }
+            return;
+          }
           if (t.dataset.copy) { await navigator.clipboard.writeText(t.dataset.copy).catch(() => {}); t.textContent = 'Copied'; return; }
           if (t.classList.contains('example')) { $<HTMLTextAreaElement>('#input').value = t.textContent ?? ''; $<HTMLTextAreaElement>('#input').focus(); }
+          const allow = t.dataset.allow, deny = t.dataset.deny;
           if ((allow || deny) && sessionId) { t.closest('.approval')?.remove(); await api('confirm', { sessionId, toolUseId: allow || deny, allow: !!allow }); poll(); }
-          if (pub && confirm('Publish this change to the live website?')) {
-            (t as HTMLButtonElement).disabled = true; t.textContent = 'Publishing…';
-            await api(`preview/${pub}/publish`, {});
-            previewState.set(Number(pub), { ...previewState.get(Number(pub))!, state: 'published' }); paintPreviews();
-          }
-          if (dis && confirm('Discard this change? The live website won’t change.')) {
-            await api(`preview/${dis}/discard`, {});
-            previewState.set(Number(dis), { ...previewState.get(Number(dis))!, state: 'discarded' }); paintPreviews();
-          }
-        } catch (x) { alert((x as Error).message); paintPreviews(); }
+        } catch (x) { alert((x as Error).message); }
       });
 
-      // ---------- talking to Claude ----------
       async function refresh() {
         if (!sessionId) return;
         try {
           const v = await api<View>(`events?sessionId=${encodeURIComponent(sessionId)}`);
           paint(v);
           return v;
-        } catch (x) {
-          const err = $('#chat-error'); err.textContent = (x as Error).message; err.hidden = false;
-        }
+        } catch (x) { showError('#chat-error', (x as Error).message); }
       }
       function poll() {
         clearTimeout(pollTimer);
@@ -335,14 +439,16 @@ import logo from '../assets/logo.png';
         $('#welcome').hidden = true;
         $('#messages').insertAdjacentHTML('beforeend', `<li class="msg msg--user pending"><div class="bubble">${render(text)}</div></li>`);
         $('#activity').hidden = false;
-        $('#activity .text').textContent = sessionId ? 'Sending…' : 'Starting a new chat (this can take a moment)…';
+        $('#activity .text').textContent = sessionId ? 'Sending…' : 'Starting a new conversation (this can take a moment)…';
+        $('#thread').scrollTop = $('#thread').scrollHeight;
         try {
           if (!sessionId) { sessionId = (await api<{ sessionId: string }>('chat', {})).sessionId; store.set(sessionId); }
           await api('message', { sessionId, text, images: attached });
           input.value = ''; attached = []; paintAttachments();
+          lastWorking = true;
           poll();
         } catch (x) {
-          const err = $('#chat-error'); err.textContent = (x as Error).message; err.hidden = false;
+          showError('#chat-error', (x as Error).message);
           $('#activity').hidden = true;
         } finally { send.disabled = false; }
       });
@@ -364,8 +470,7 @@ import logo from '../assets/logo.png';
           fr.onerror = j;
           fr.readAsDataURL(blob);
         });
-        const data = dataUrl.slice(dataUrl.indexOf(',') + 1);
-        return { name: file.name.replace(/\.\w+$/, '') + '.jpg', type: 'image/jpeg', data };
+        return { name: file.name.replace(/\.\w+$/, '') + '.jpg', type: 'image/jpeg', data: dataUrl.slice(dataUrl.indexOf(',') + 1) };
       }
       function paintAttachments() {
         $('#attachments').innerHTML = attached.map((a, i) => `<span class="chip">📷 ${render(a.name)} <button type="button" data-remove="${i}" aria-label="Remove">×</button></span>`).join('');
@@ -386,77 +491,116 @@ import logo from '../assets/logo.png';
       api<{ signedIn: boolean }>('me').then((r) => (r.signedIn ? showApp() : showLogin())).catch(showLogin);
     </script>
 
-    <!-- Global (not scoped): chat messages and cards are added by the script at runtime. -->
+    <!-- Global (not scoped): messages and cards are added by the script at runtime. -->
     <style is:global>
-      body.admin { background: var(--cream-100); min-height: 100dvh; }
-      /* The screens below set their own display; keep the `hidden` attribute working. */
+      body.admin { background: var(--cream-100); height: 100dvh; overflow: hidden; }
       body.admin [hidden] { display: none !important; }
-      .muted { color: var(--ink-muted); }
-      .link { background: none; border: 0; padding: 0; font: inherit; color: var(--teal-700); text-decoration: underline; cursor: pointer; }
-      .btn.small { min-height: 38px; padding: 0.45rem 1rem; font-size: 0.92rem; }
+      .admin .muted { color: var(--ink-muted); }
+      .admin .btn.small { min-height: 38px; padding: 0.45rem 1rem; font-size: 0.92rem; }
+      .admin .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+      .admin code { font-size: 0.85em; background: var(--cream-100); padding: 0.1rem 0.35rem; border-radius: 4px; }
 
-      .login { min-height: 100dvh; display: grid; place-items: center; padding: 1rem; }
+      /* Sign in */
+      .login { min-height: 100dvh; display: grid; place-items: center; padding: 1rem; overflow-y: auto; }
       .login-card { width: min(100%, 400px); }
       .login-card h1 { font-size: var(--step-2); margin: 0.5rem 0 0; }
       .login-card .login-logo { width: 140px; }
 
-      .app { display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); height: 100dvh; max-width: 860px; margin: 0 auto; }
-      .bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--line); background: var(--cream-50); }
-      .brand { display: flex; align-items: center; gap: 0.75rem; font-weight: 700; color: var(--ink-soft); }
-      .brand img { width: 96px; }
-      .bar-actions { display: flex; align-items: center; gap: 1rem; font-size: 0.95rem; }
+      /* Frame */
+      .app { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; }
+      .topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem 1.25rem; background: var(--teal-900); color: var(--white); }
+      .topbar .title { font-family: var(--font-serif); font-size: 1.35rem; }
+      .top-actions { display: flex; align-items: center; gap: 1.25rem; }
+      .top-link { background: none; border: 0; padding: 0; font: inherit; font-size: 0.95rem; color: rgb(255 255 255 / 0.88); text-decoration: none; cursor: pointer; }
+      .top-link:hover { color: var(--white); text-decoration: underline; }
+      .tabs { display: none; }
 
-      .thread { overflow-y: auto; min-height: 0; padding: 1.5rem 1rem; }
-      .setup h1 { font-size: var(--step-2); margin-bottom: 0.3rem; }
-      .checklist { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.4rem; }
-      .checklist .done-item { color: var(--olive-600); }
-      .checklist .todo-item { color: var(--ink); font-weight: 700; }
-      .checklist code, .ids code { font-size: 0.85em; background: var(--cream-100); padding: 0.1rem 0.35rem; border-radius: 4px; }
-      .ids { display: grid; gap: 0.6rem; margin: 1rem 0; }
-      .ids > div { display: grid; grid-template-columns: auto 1fr auto; gap: 0.75rem; align-items: center; padding: 0.6rem 0.8rem; background: var(--cream-50); border: 1px solid var(--line); border-radius: 10px; }
-      .ids span { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; color: var(--ink-muted); }
-      .ids code { overflow-wrap: anywhere; }
-      .steps { padding-left: 1.2rem; margin: 0; display: grid; gap: 0.4rem; }
-      @media (max-width: 560px) { .ids > div { grid-template-columns: 1fr auto; } .ids span { grid-column: 1 / -1; } }
-      .welcome h1 { font-size: var(--step-2); }
-      .welcome p { color: var(--ink-soft); max-width: 60ch; }
-      .examples { display: grid; gap: 0.6rem; margin-top: 1.25rem; }
-      .example { text-align: left; padding: 0.8rem 1rem; border-radius: 12px; border: 1px solid var(--line); background: var(--white); font: inherit; color: var(--ink-soft); cursor: pointer; }
+      .workspace { display: grid; grid-template-columns: minmax(340px, 30%) minmax(0, 1fr); min-height: 0; }
+
+      /* Left: conversation */
+      .sidebar { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; background: var(--cream-50); border-right: 1px solid var(--line); }
+      .thread { overflow-y: auto; padding: 1.25rem; }
+      .welcome h2, .setup h2 { font-size: var(--step-1); margin-bottom: 0.4rem; }
+      .welcome p { color: var(--ink-soft); font-size: 0.97rem; }
+      .examples { display: grid; gap: 0.5rem; margin-top: 1rem; }
+      .example { text-align: left; padding: 0.7rem 0.9rem; border-radius: 12px; border: 1px solid var(--line); background: var(--white); font: inherit; font-size: 0.95rem; color: var(--ink-soft); cursor: pointer; }
       .example:hover { border-color: var(--teal-600); color: var(--teal-800); }
 
-      .messages { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
+      .messages { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; }
       .msg { display: flex; }
       .msg--user { justify-content: flex-end; }
-      .bubble { max-width: 85%; padding: 0.8rem 1rem; border-radius: 16px; line-height: 1.55; overflow-wrap: anywhere; }
-      .msg--user .bubble { background: var(--teal-700); color: var(--white); border-bottom-right-radius: 4px; }
+      .bubble { max-width: 92%; padding: 0.75rem 0.95rem; border-radius: 14px; line-height: 1.5; overflow-wrap: anywhere; font-size: 0.97rem; }
+      .msg--user .bubble { background: var(--teal-800); color: var(--white); }
       .msg--user .bubble a { color: var(--white); }
-      .msg--assistant .bubble { background: var(--white); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+      .msg--assistant .bubble { background: var(--white); border: 1px solid var(--line); }
       .msg.pending { opacity: 0.6; }
-      .pics { display: block; margin-top: 0.4rem; font-size: 0.85rem; opacity: 0.85; }
+      .pics { display: block; margin-top: 0.35rem; font-size: 0.85rem; opacity: 0.85; }
 
-      .approval, .preview { margin-top: 1rem; padding: 1rem 1.25rem; box-shadow: none; }
-      .approval { border-color: var(--todo-border); background: var(--todo-bg); }
-      .small-text { font-size: 0.85rem; overflow-wrap: anywhere; }
-      .preview .p-title { font-weight: 700; margin-bottom: 0.2rem; }
-      .preview p { margin-bottom: 0.6rem; }
-      .preview--success { border-color: var(--teal-600); }
-      .preview--published { border-color: var(--olive-500); background: var(--olive-100); }
-      .preview--failure, .preview--error { border-color: #e0a39b; }
+      .approval { margin-top: 0.9rem; padding: 0.9rem 1rem; border-radius: 14px; border: 1.5px solid var(--todo-border); background: var(--todo-bg); }
+      .approval p { margin-bottom: 0.5rem; }
+      .small-text { font-size: 0.85rem; overflow-wrap: anywhere; color: var(--ink-soft); }
 
-      .activity { display: flex; align-items: center; gap: 0.6rem; color: var(--ink-muted); margin: 1rem 0 0; }
-      .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--teal-600); animation: pulse 1.2s ease-in-out infinite; }
+      .activity { display: flex; align-items: center; gap: 0.6rem; color: var(--ink-muted); margin: 0.9rem 0 0; font-size: 0.95rem; }
+      .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--teal-600); animation: pulse 1.2s ease-in-out infinite; }
       @keyframes pulse { 50% { opacity: 0.25; } }
 
-      .composer { border-top: 1px solid var(--line); background: var(--cream-50); padding: 0.75rem 1rem 0.5rem; }
-      .composer .row { display: flex; gap: 0.6rem; align-items: flex-end; }
-      .composer textarea { flex: 1; font: inherit; padding: 0.7rem 0.9rem; border-radius: 12px; border: 1.5px solid var(--slate-300); resize: none; min-height: 48px; max-height: 40vh; }
+      .composer { border-top: 1px solid var(--line); padding: 0.75rem 1rem 0.6rem; background: var(--cream-50); }
+      .composer textarea { width: 100%; font: inherit; padding: 0.7rem 0.85rem; border-radius: 12px; border: 1.5px solid var(--slate-300); resize: vertical; min-height: 76px; max-height: 40vh; background: var(--white); }
       .composer textarea:focus { border-color: var(--teal-600); outline: 2px solid var(--teal-100); }
-      .attach { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; border: 1.5px solid var(--slate-300); background: var(--white); cursor: pointer; font-size: 1.4rem; color: var(--teal-700); }
+      .composer-row { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.5rem; }
+      .composer-row .hint { flex: 1; font-size: 0.8rem; color: var(--ink-muted); }
+      .attach { cursor: pointer; font-weight: 700; font-size: 0.9rem; color: var(--teal-700); white-space: nowrap; }
       .attachments { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.5rem; }
-      .chip { background: var(--teal-100); color: var(--teal-800); border-radius: 999px; padding: 0.25rem 0.4rem 0.25rem 0.75rem; font-size: 0.85rem; }
+      .attachments:empty { display: none; }
+      .chip { background: var(--teal-100); color: var(--teal-800); border-radius: 999px; padding: 0.2rem 0.4rem 0.2rem 0.7rem; font-size: 0.85rem; }
       .chip button { border: 0; background: none; cursor: pointer; font-size: 1rem; color: inherit; }
-      .fine { font-size: 0.8rem; color: var(--ink-muted); margin: 0.4rem 0 0; min-height: 1em; }
-      @media (max-width: 560px) { .bar-actions .link:first-child { display: none; } .brand span { display: none; } }
+      .fine { font-size: 0.78rem; color: var(--ink-muted); margin: 0.35rem 0 0; }
+      .fine:empty { display: none; }
+
+      /* Setup */
+      .checklist { list-style: none; padding: 0; margin: 0.9rem 0; display: grid; gap: 0.4rem; font-size: 0.95rem; }
+      .checklist .done-item { color: var(--olive-600); }
+      .checklist .todo-item { color: var(--ink); font-weight: 700; }
+      .ids { display: grid; gap: 0.6rem; margin: 0.9rem 0; }
+      .ids > div { display: grid; grid-template-columns: 1fr auto; gap: 0.3rem 0.6rem; align-items: center; padding: 0.6rem 0.75rem; background: var(--white); border: 1px solid var(--line); border-radius: 10px; }
+      .ids span { grid-column: 1 / -1; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; color: var(--ink-muted); }
+      .ids code { overflow-wrap: anywhere; }
+      .steps { padding-left: 1.2rem; margin: 0; display: grid; gap: 0.4rem; font-size: 0.95rem; }
+
+      /* Right: preview */
+      .stage { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; }
+      .status { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.25rem; background: var(--cream-200); border-bottom: 1px solid var(--line); }
+      .status[data-state='success'] { background: var(--teal-100); }
+      .status[data-state='failure'], .status[data-state='error'] { background: #fdecea; }
+      .status-text { display: grid; min-width: 0; }
+      .status-text strong { font-size: 1.02rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .status-text span { font-size: 0.9rem; color: var(--ink-soft); }
+      .status-actions { display: flex; align-items: center; gap: 0.6rem; flex: none; }
+      .device { display: inline-flex; border: 1px solid var(--slate-300); border-radius: 8px; overflow: hidden; background: var(--white); }
+      .device button { border: 0; background: none; padding: 0.45rem 0.8rem; font: 700 0.88rem var(--font-sans); color: var(--ink-soft); cursor: pointer; }
+      .device button[aria-pressed='true'] { background: var(--teal-800); color: var(--white); }
+
+      .frame-wrap { min-height: 0; background: var(--slate-300); display: flex; justify-content: flex-start; overflow: hidden; }
+      .frame-wrap iframe { flex: none; width: 100%; height: 100%; border: 0; background: var(--white); transform-origin: 0 0; }
+      .frame-wrap.is-phone { justify-content: center; }
+      .frame-wrap.is-phone { padding: 1.25rem 0; background: var(--cream-200); }
+      .frame-wrap.is-phone iframe { width: 390px; border-radius: 22px; box-shadow: 0 0 0 10px var(--slate-900), 0 20px 40px rgb(30 38 41 / 0.25); }
+
+      /* Narrow screens: one panel at a time with Chat / Preview tabs. */
+      @media (max-width: 900px) {
+        .topbar { flex-wrap: wrap; padding: 0.6rem 0.9rem; gap: 0.5rem 1rem; }
+        .topbar .title { font-size: 1.1rem; }
+        .top-actions { gap: 0.9rem; flex-wrap: wrap; }
+        .top-actions a.top-link, #update-assistant { display: none; }
+        .tabs { display: inline-flex; border-radius: 999px; overflow: hidden; border: 1px solid rgb(255 255 255 / 0.4); }
+        .tabs button { border: 0; background: none; color: var(--white); padding: 0.35rem 0.9rem; font: 700 0.88rem var(--font-sans); cursor: pointer; }
+        .tabs button[aria-selected='true'] { background: var(--white); color: var(--teal-900); }
+        .workspace { grid-template-columns: minmax(0, 1fr); }
+        .workspace[data-view='chat'] .stage, .workspace[data-view='preview'] .sidebar { display: none; }
+        .status { flex-wrap: wrap; padding: 0.6rem 0.9rem; }
+        .status-text strong { white-space: normal; }
+        .device { display: none; }
+      }
     </style>
   </body>
 </html>
