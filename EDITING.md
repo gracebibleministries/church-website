@@ -3,6 +3,14 @@
 You don't need to know any code. You ask Claude for the change in plain English, check a
 preview, and say "publish."
 
+## The easy way: the website assistant
+
+Go to **gracebibleministries.org/admin**, sign in with the staff password, and type what you'd like changed.
+Claude makes the change and shows a **preview**. Check it, then press **Publish**, or **Discard** if it's not
+right. You can attach photos with the **+** button. Nothing goes live until you press Publish.
+
+The rest of this guide is for people who use Claude Code with the church's GitHub account instead.
+
 ## Getting set up (one time)
 
 1. Sign in to Claude (claude.ai) with the church's account.
