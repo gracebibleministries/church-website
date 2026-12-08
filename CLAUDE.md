@@ -13,6 +13,12 @@ short, and free of jargon. Never paste code at them unless asked.
 - Run `npm run build` before pushing. If it fails, fix it — never push a failing build.
 - When done, tell the person in one or two sentences what changed and give them the preview link.
 
+### If you are the website assistant (the /admin chat)
+
+You can't open or merge pull requests yourself. Push your `admin/...` branch and call the `open_preview`
+tool; staff publish from the admin page. Follow your system prompt (`netlify/lib/admin-agent-config.mts`) for
+the workflow, and everything below for what to edit and how.
+
 ## Where content lives (edit these, not the layout)
 
 | To change… | Edit |
@@ -77,6 +83,9 @@ When the church supplies the real information, replace the `TODO:` value / delet
   (`data-netlify-recaptcha` on the form plus the placeholder `<div data-netlify-recaptcha="true">`, both must stay).
   The Give form shows Google's widget when `SITE_RECAPTCHA_KEY` is set at build time, and `give.mts` verifies it with
   `SITE_RECAPTCHA_SECRET`. Any new form must get the same protection.
+- **The website assistant** (`/admin`, `src/pages/admin.astro`, `netlify/functions/admin.mts`,
+  `netlify/lib/admin-*.mts`, `scripts/admin-*`) is code, not content: don't change it for a content request.
+  Its branches are named `admin/...`; publishing merges only those. Setup and settings: `ADMIN.md`.
 - Forms (contact, prayer) are handled by Netlify Forms; the `data-netlify` attributes and hidden
   `form-name` inputs must stay. Submissions are in the Netlify dashboard under Forms.
 
